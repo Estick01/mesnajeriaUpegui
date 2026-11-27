@@ -32,4 +32,14 @@ export type GeocodeSummary = { ready: number; needsReview: number; pending: numb
 
 export type PickedFile = { name: string; uri: string; mimeType?: string | null; file?: Blob | null };
 
-export type PackagesView = "load" | "manual" | "review";
+export type PackagesView = "load" | "intake" | "manual" | "review";
+
+/** A package as the warehouse intake shows it. */
+export type IntakePackage = { id: string; verificationCode: string; recipientName: string; addressNormalized: string; municipality: string | null; neighborhood: string | null; status: PackageStatus };
+
+export type IntakeScanResult =
+  | { result: "received" | "already_received"; package: IntakePackage; scanned: number; total: number }
+  | { result: "not_found"; code: string; scanned: number; total: number }
+  | { result: "ambiguous"; code: string; matches: number; scanned: number; total: number };
+
+export type IntakeSummary = { total: number; scanned: number; missing: IntakePackage[]; received: (IntakePackage & { scannedAt: string })[] };

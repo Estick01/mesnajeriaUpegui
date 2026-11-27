@@ -15,28 +15,11 @@ import {
   type StoredAuthSession,
 } from "./storage";
 import { apiClient } from "./api";
+import { stopTripTracking } from "../../native/trip-location-task";
 
-export type RoleFamily = "admin" | "operations" | "client";
+export { getHomeRouteForRoleFamily, getRoleFamily, resolveHomeRoute, type RoleFamily } from "./role-routes";
 
 const queryClient = new QueryClient();
-
-const ADMIN_ROLE_CODES = new Set(["admin_super", "admin_operaciones"]);
-const OPERATIONS_ROLE_CODES = new Set([
-  "coordinador_operativo",
-  "mensajero",
-  "supervisor_documental",
-]);
-export function getRoleFamily(roleCode?: string | null): RoleFamily {
-  if (roleCode && ADMIN_ROLE_CODES.has(roleCode)) return "admin";
-  if (roleCode && OPERATIONS_ROLE_CODES.has(roleCode)) return "operations";
-  return "client";
-}
-
-export function getHomeRouteForRoleFamily(family: RoleFamily) {
-  if (family === "admin") return "/(admin-tabs)";
-  if (family === "operations") return "/(operations-tabs)";
-  return "/(client)/dashboard";
-}
 
 interface AuthContextValue {
   status: "loading" | "authenticated" | "anonymous";
@@ -120,6 +103,8 @@ function AuthProvider({ children }: PropsWithChildren) {
     try {
       await apiClient.logout();
     } finally {
+      // A signed-out phone must not keep reporting where the courier is.
+      await stopTripTracking();
       await clearStoredAuthSession();
       setSession(null);
       setStatus("anonymous");

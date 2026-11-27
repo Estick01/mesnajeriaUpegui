@@ -36,6 +36,7 @@ function planNotice(result: PlanResponse): Notice {
 type EditAction =
   | { kind: "publish"; routeId: string }
   | { kind: "unpublish"; routeId: string }
+  | { kind: "finish"; routeId: string; reason: string }
   | { kind: "move"; stopId: string; routeId: string }
   | { kind: "reorder"; routeId: string; stopIds: string[] };
 
@@ -101,6 +102,7 @@ export function DeliveryScreen() {
     mutationFn: async (action: EditAction) => {
       if (action.kind === "publish") return deliveryApi.publish(action.routeId);
       if (action.kind === "unpublish") return deliveryApi.unpublish(action.routeId);
+      if (action.kind === "finish") return deliveryApi.finish(action.routeId, action.reason);
       if (action.kind === "move") return deliveryApi.moveStop(action.stopId, action.routeId);
       return deliveryApi.reorder(action.routeId, action.stopIds);
     },
@@ -246,6 +248,7 @@ export function DeliveryScreen() {
                 busy={editingRouteId === route.id}
                 onPublish={() => edit.mutate({ kind: "publish", routeId: route.id })}
                 onUnpublish={() => edit.mutate({ kind: "unpublish", routeId: route.id })}
+                onFinish={(reason) => edit.mutate({ kind: "finish", routeId: route.id, reason })}
                 onMoveStop={(stopId, targetRouteId) => edit.mutate({ kind: "move", stopId, routeId: targetRouteId })}
                 onReorder={(stopIds) => edit.mutate({ kind: "reorder", routeId: route.id, stopIds })}
               />

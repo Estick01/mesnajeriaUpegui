@@ -25,6 +25,7 @@ export default function AdminTabsLayout() {
       <Tabs.Screen name="index" options={{ title: "Inicio", tabBarIcon: tabIcon("grid-outline", "grid") }} />
       <Tabs.Screen name="services" options={{ title: "Solicitudes", tabBarIcon: tabIcon("briefcase-outline", "briefcase") }} />
       <Tabs.Screen name="packages" options={{ title: "Paquetes", tabBarIcon: tabIcon("cube-outline", "cube") }} />
+      <Tabs.Screen name="tracking" options={{ title: "Seguimiento", tabBarIcon: tabIcon("pulse-outline", "pulse") }} />
       <Tabs.Screen name="delivery" options={{ title: "Reparto", tabBarIcon: tabIcon("navigate-circle-outline", "navigate-circle") }} />
       <Tabs.Screen name="routes" options={{ href: null }} />
       <Tabs.Screen name="employees" options={{ title: "Operadores", tabBarIcon: tabIcon("people-outline", "people") }} />

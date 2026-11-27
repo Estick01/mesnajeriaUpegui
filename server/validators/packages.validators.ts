@@ -46,3 +46,6 @@ export const updatePackageSchema = z
 export const importProfileSchema = z.object({
   mapping: z.object(Object.fromEntries(fields.map((field) => [field, z.string().max(150).optional()])) as Record<PackageField, z.ZodOptional<z.ZodString>>),
 });
+
+/** One label read at the warehouse: full TN/guide from a scanner or camera, or the last 4 typed by hand. */
+export const intakeScanSchema = z.object({ code: z.string().trim().min(4, "Escanea o escribe al menos los últimos 4 del código").max(120) });

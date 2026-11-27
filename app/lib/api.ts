@@ -1,4 +1,6 @@
+import Constants from "expo-constants";
 import { Platform } from "react-native";
+import { resolveNativeApiBaseUrl } from "./api-base-url";
 import {
   clearStoredAuthSession,
   getStoredAuthSession,
@@ -7,6 +9,10 @@ import {
 } from "./storage";
 
 function resolveApiBaseUrl() {
+  if (Platform.OS !== "web") {
+    return resolveNativeApiBaseUrl(process.env.EXPO_PUBLIC_API_URL, Constants.expoConfig?.hostUri);
+  }
+
   if (process.env.EXPO_PUBLIC_API_URL) {
     return process.env.EXPO_PUBLIC_API_URL;
   }
@@ -127,6 +133,8 @@ interface RequestOptions {
   body?: unknown;
   requiresAuth?: boolean;
   retryOnUnauthorized?: boolean;
+  /** "blob" for file downloads (the body is returned as-is on success). */
+  responseType?: "json" | "blob";
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
@@ -136,6 +144,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     body,
     requiresAuth = true,
     retryOnUnauthorized = true,
+    responseType = "json",
   } = options;
 
   const session = await getStoredAuthSession();
@@ -181,10 +190,15 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     }
   }
 
+  if (responseType === "blob" && response.ok) return (await response.blob()) as T;
   return readResponse<T>(response);
 }
 
 export const apiClient = {
+  getBlob(path: string) {
+    return request<Blob>(path, { responseType: "blob" });
+  },
+
   get<T>(path: string, query?: Record<string, string | number | undefined>) {
     return request<T>(path, { query });
   },

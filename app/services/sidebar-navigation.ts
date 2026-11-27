@@ -58,6 +58,13 @@ const allSections: SidebarSectionConfig[] = [
         roles: ["admin"],
       },
       {
+        key: "tracking",
+        label: "Seguimiento",
+        icon: "pulse-outline",
+        href: "/(admin-tabs)/tracking",
+        roles: ["admin"],
+      },
+      {
         key: "delivery",
         label: "Reparto",
         icon: "navigate-circle-outline",
@@ -157,6 +164,7 @@ export function resolveSidebarHref(item: SidebarNavItem, role: SidebarRole) {
     if (item.key === "requests") return "/(admin-tabs)/services";
     if (item.key === "packages") return "/(admin-tabs)/packages";
     if (item.key === "delivery") return "/(admin-tabs)/delivery";
+    if (item.key === "tracking") return "/(admin-tabs)/tracking";
     if (item.key === "routes") return "/(admin-tabs)/routes";
     if (item.key === "employees") return "/(admin-tabs)/employees";
     if (item.key === "vehicles") return "/(admin-tabs)/vehicles";
@@ -185,6 +193,7 @@ export function getActiveSidebarKey(pathname: string, section?: SidebarContentSe
   if (pathname.includes("/clients")) return "clients";
   if (pathname.includes("/packages")) return "packages";
   if (pathname.includes("/delivery")) return "delivery";
+  if (pathname.includes("/tracking")) return "tracking";
   if (pathname.includes("/routes")) return "routes";
   if (pathname.includes("/services")) {
     if (section === "routes") return "routes";

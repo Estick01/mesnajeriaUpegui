@@ -24,10 +24,20 @@ export const manualRouteSchema = z.object({
   startAt: z.string().datetime({ message: "Hora de salida inválida" }).optional(),
 });
 
-export const closeStopSchema = z.object({
-  confirmations: z.array(z.string().trim().min(1).max(40)).max(100, "Demasiados códigos"),
-  reason: z.string().trim().max(200).optional(),
-});
+export const closeStopSchema = z
+  .object({
+    confirmations: z.array(z.string().trim().min(1).max(40)).max(100, "Demasiados códigos"),
+    reason: z.string().trim().max(200).optional(),
+    latitude: z.number().min(-90).max(90).optional(),
+    longitude: z.number().min(-180).max(180).optional(),
+  })
+  .refine((value) => (value.latitude === undefined) === (value.longitude === undefined), { message: "Latitud y longitud van juntas", path: ["latitude"] });
+export const closingReceivedSchema = z.object({ confirmations: z.array(z.string().trim().min(1).max(40)).min(1, "Escribe al menos un código").max(500) });
+
+export const closeBatchSchema = z.object({ force: z.boolean().optional(), notes: z.string().trim().max(500).optional() });
+
+export const finishRouteSchema = z.object({ reason: z.string().trim().min(3, "Escribe por qué se termina el viaje").max(200) });
+
 export const moveStopSchema = z.object({ targetRouteId: uuidSchema });
 
 export const reorderStopsSchema = z.object({ stopIds: uniqueIds(MAX_STOPS_PER_ROUTE, "El viaje no tiene paradas") });

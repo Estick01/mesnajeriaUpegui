@@ -26,6 +26,11 @@ export const PACKAGE_FIELD_LABELS: Record<PackageField, string> = {
 /** XCargo da tres intentos por paquete (casillas 1.º, 2.º y 3.er intento de la etiqueta); después vuelve a XCargo. */
 export const MAX_DELIVERY_ATTEMPTS = 3;
 
+/** Intento con el que vuelve un paquete reimportado: solo suma si salió a ruta y no se entregó; uno que nunca salió conserva su intento. */
+export function nextAttemptCount(previousStatus: string, attemptCount: number): number {
+  return previousStatus === "failed" || previousStatus === "returned_to_warehouse" ? attemptCount + 1 : attemptCount;
+}
+
 /** Lo que el colaborador escribe o escanea para confirmar un paquete: los últimos 4 caracteres del TN o el TN completo. */
 export function matchesVerificationCode(code: string, confirmation: string): boolean {
   const clean = (value: string) => value.replace(/[^0-9a-z]/gi, "").toUpperCase();

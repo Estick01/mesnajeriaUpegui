@@ -26,7 +26,7 @@ export function makePackage(id: string, latitude: number, longitude: number, ove
     geocodeError: null,
     status: "ready",
     attemptCount: 1,
-    routeStopId: null,
+    routeStopId: null, warehouseReceivedAt: null, intakeScannedAt: null, intakeScannedByUserId: null,
     createdAt: new Date(),
     updatedAt: new Date(),
     ...overrides,
@@ -34,7 +34,7 @@ export function makePackage(id: string, latitude: number, longitude: number, ove
 }
 
 export function createFakeDeliveryStore(options: { packages: Package[]; employees: string[]; warehouse?: Warehouse | null; corporateWork?: Record<string, number> }) {
-  const batch: PackageBatch = { id: "batch-1", batchDate: "2026-11-26", source: "file", status: "open", originalFileName: null, createdByUserId: "u1", notes: null, createdAt: new Date(), updatedAt: new Date() };
+  const batch: PackageBatch = { id: "batch-1", batchDate: "2026-11-26", source: "file", status: "open", originalFileName: null, createdByUserId: "u1", notes: null, closedAt: null, closedByUserId: null, closingNotes: null, createdAt: new Date(), updatedAt: new Date() };
   const packages = new Map(options.packages.map((pkg) => [pkg.id, pkg]));
   let routes: RouteWithStops[] = [];
   const warehouse: Warehouse | null =
@@ -113,6 +113,19 @@ export function createFakeDeliveryStore(options: { packages: Package[]; employee
       if (!current || (expectedStatus && current.status !== expectedStatus)) return false;
       routes = routes.map((route) => (route.id === routeId ? { ...route, status } : route));
       current.stops.flatMap((stop) => stop.packageIds).forEach((id) => packages.set(id, { ...packages.get(id)!, status: packageStatus }));
+      return true;
+    },
+    async forceCompleteRoute(routeId) {
+      const current = routes.find((candidate) => candidate.id === routeId);
+      if (!current || current.status !== "in_progress") return false;
+      const open = current.stops.filter((stop) => stop.status === "pending" || stop.status === "arrived");
+      open.flatMap((stop) => stop.packageIds).forEach((id) => {
+        const pkg = packages.get(id)!;
+        packages.set(id, { ...pkg, status: pkg.attemptCount >= 3 ? "returned_to_xcargo" : "failed" });
+      });
+      routes = routes.map((route) =>
+        route.id === routeId ? { ...route, status: "completed", stops: route.stops.map((stop) => (open.includes(stop) ? { ...stop, status: "skipped" } : stop)) } : route,
+      );
       return true;
     },
   };

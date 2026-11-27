@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { Platform, StyleSheet, Text, View } from "react-native";
 import { getGoogleMapsApiKey, loadGoogleMapsApi } from "../../lib/google-maps";
 import { theme } from "../../lib/theme";
+import { NativeCourierRouteMap } from "../../../native/courier-route-map";
 import type { CourierStop, Depot } from "./api";
+
+export { buildNavigationUrl } from "./navigation-url";
 
 const s = theme.brand.semantic;
 /** Google Directions takes an origin, a destination and up to 23 waypoints per request. */
@@ -13,7 +16,9 @@ type LatLngLiteral = { lat: number; lng: number };
 type Overlay = { setMap: (map: unknown) => void };
 type MapState = { map: unknown; markers: Overlay[]; paths: Overlay[]; pathKey: string; fitted: boolean };
 
-type CourierRouteMapProps = {
+export type CourierRouteMapProps = {
+  /** Trip id: the Android map asks the server for its street line; the web map computes it in the browser. */
+  routeId?: string;
   depot: Depot | null;
   stops: CourierStop[];
   /** Id of the stop to go to now; drawn bigger and in brand color. */
@@ -39,7 +44,7 @@ function chunk(points: LatLngLiteral[]): LatLngLiteral[][] {
  * The order comes from the planner (already optimized), so directions are requested in that order.
  * If Google's routing is unavailable for this key the path falls back to straight lines and says so.
  */
-export function CourierRouteMap({ depot, stops, nextStopId, height = 300, fill = false, fitPadding }: CourierRouteMapProps) {
+function WebCourierRouteMap({ depot, stops, nextStopId, height = 300, fill = false, fitPadding }: CourierRouteMapProps) {
   const containerRef = useRef<View>(null);
   const stateRef = useRef<MapState | null>(null);
   const [failed, setFailed] = useState(false);
@@ -163,16 +168,8 @@ export function CourierRouteMap({ depot, stops, nextStopId, height = 300, fill =
   );
 }
 
-/** Google Maps link that navigates the remaining stops in order (the app accepts up to 9 waypoints in a link). */
-export function buildNavigationUrl(stops: CourierStop[]): { url: string; count: number } | null {
-  const remaining = [...stops].sort((a, b) => a.sequence - b.sequence).filter((stop) => OPEN.has(stop.status)).slice(0, 10);
-  if (remaining.length === 0) return null;
-  const point = (stop: CourierStop) => `${stop.latitude},${stop.longitude}`;
-  const destination = remaining[remaining.length - 1];
-  const waypoints = remaining.slice(0, -1).map(point).join("|");
-  const url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(point(destination))}${waypoints ? `&waypoints=${encodeURIComponent(waypoints)}` : ""}&travelmode=driving`;
-  return { url, count: remaining.length };
-}
+/** Google Maps JS on the web; the Google Maps SDK (react-native-maps) in the Android app. */
+export const CourierRouteMap = Platform.OS === "web" ? WebCourierRouteMap : NativeCourierRouteMap;
 
 const styles = StyleSheet.create({
   wrap: { gap: 6 },

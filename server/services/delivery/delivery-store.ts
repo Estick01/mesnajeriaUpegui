@@ -65,5 +65,10 @@ export interface DeliveryStore {
    * Con `expectedStatus` solo cambia si el viaje sigue en ese estado; devuelve si cambió.
    */
   setRouteStatus(routeId: string, status: DeliveryRouteStatus, packageStatus: PackageStatus, actorUserId: string, expectedStatus?: DeliveryRouteStatus): Promise<boolean>;
+  /**
+   * Transacción, solo desde `in_progress`: paradas abiertas → skipped, sus paquetes → failed (o returned_to_xcargo en el
+   * tercer intento) con el motivo, y el viaje → completed. Devuelve si cambió.
+   */
+  forceCompleteRoute(routeId: string, reason: string, actorUserId: string): Promise<boolean>;
 }
 

@@ -8,7 +8,12 @@ import { createDeliveryPublisher } from "../services/delivery/delivery-publish.s
 import { computeBlockedMatrix } from "../services/delivery/route-matrix.js";
 import { isInsideServiceArea } from "../services/packages/geocoder.js";
 import { GoogleMapsRoutingProvider, HaversineRoutingProvider } from "../services/routing-provider.js";
-import { deliveryStorage, listCollaboratorOptions, routingUsageStorage } from "../storage/delivery.storage.js";
+import { createBatchClosing } from "../services/delivery/batch-closing.service.js";
+import { buildDayBoard } from "../services/delivery/day-board.js";
+import { buildReportRows, writeReportWorkbook } from "../services/delivery/xcargo-report.js";
+import { loadReportData } from "../storage/xcargo-report.storage.js";
+import { batchClosingStorage } from "../storage/batch-closing.storage.js";
+import { deliveryStorage, listCollaboratorOptions, loadDayBoardData, routingUsageStorage } from "../storage/delivery.storage.js";
 import { warehouseStorage } from "../storage/warehouse.storage.js";
 import { publishRoomEvent } from "../websocket/operations-ws.js";
 import { getRequiredParam } from "./controller-helpers.js";
@@ -30,6 +35,7 @@ function matrix(points: GeoPoint[], departureAt: Date, vehicleType: VehicleType)
   });
 }
 
+const closing = createBatchClosing({ store: batchClosingStorage });
 const planner = createDeliveryPlanner({ store: deliveryStorage, matrix, now: () => new Date() });
 const publisher = createDeliveryPublisher({
   store: deliveryStorage,
@@ -60,6 +66,40 @@ export const deliveryController = {
     res.json(options.map((option) => ({ ...option, capacity: vehicleCapacityFor(option.vehicleType, option.capacityKg) })));
   },
 
+  async closingPreview(req: Request, res: Response) {
+    res.json(await closing.preview(getRequiredParam(req.params.id)));
+  },
+
+  async closingReceived(req: Request, res: Response) {
+    const batchId = getRequiredParam(req.params.id);
+    const result = await closing.confirmReceived(batchId, req.body.confirmations, actorId(req));
+    publishRoomEvent("dashboard:operations", { type: "delivery-closing.received", data: { batchId } });
+    res.json(result);
+  },
+
+  async closingClose(req: Request, res: Response) {
+    const batchId = getRequiredParam(req.params.id);
+    await closing.close(batchId, { force: Boolean(req.body.force), notes: req.body.notes }, actorId(req));
+    publishRoomEvent("dashboard:operations", { type: "delivery-batch.closed", data: { batchId } });
+    res.status(204).end();
+  },
+
+  async board(req: Request, res: Response) {
+    const data = await loadDayBoardData(getRequiredParam(req.params.id));
+    if (!data) throw new HttpError(404, "Lote no encontrado");
+    res.json(buildDayBoard({ ...data, now: new Date() }));
+  },
+
+  async xcargoReport(req: Request, res: Response) {
+    const data = await loadReportData(getRequiredParam(req.params.id));
+    if (!data) throw new HttpError(404, "Lote no encontrado");
+    const generatedAt = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Bogota", dateStyle: "short", timeStyle: "short" }).format(new Date());
+    const buffer = await writeReportWorkbook(buildReportRows(data), { batchDate: data.batch.batchDate, generatedAt });
+    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    res.setHeader("Content-Disposition", `attachment; filename="reparto-xcargo-${data.batch.batchDate}.xlsx"`);
+    res.send(buffer);
+  },
+
   async listRoutes(req: Request, res: Response) {
     res.json(await deliveryStorage.listRoutes(getRequiredParam(req.params.id)));
   },
@@ -84,6 +124,11 @@ export const deliveryController = {
 
   async publish(req: Request, res: Response) {
     await publisher.publish(getRequiredParam(req.params.id), actorId(req));
+    res.status(204).end();
+  },
+
+  async finish(req: Request, res: Response) {
+    await publisher.finishRoute(getRequiredParam(req.params.id), String(req.body?.reason ?? ""), actorId(req));
     res.status(204).end();
   },
 

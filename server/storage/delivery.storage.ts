@@ -1,10 +1,12 @@
+import { MAX_DELIVERY_ATTEMPTS } from "@/shared/packages.types";
 import { randomUUID } from "crypto";
-import { and, count, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNull, or, sql } from "drizzle-orm";
 import type { DeliveryRouteStatus, DeliveryStopStatus, PackageStatus, VehicleType } from "@/shared/schema/common";
 import {
   deliveryRouteStops,
   deliveryRoutes,
   deliveryStopEvidences,
+  employeeLocations,
   employeeProfiles,
   employeeRouteStops,
   packageBatches,
@@ -82,13 +84,13 @@ async function hydrateRoutes(rows: (typeof deliveryRoutes.$inferSelect)[]): Prom
   }));
 }
 
-type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 const MYSQL_DUPLICATE_ENTRY = 1062;
 const CHANGED_MESSAGE = "Otra persona cambió el reparto de este día mientras trabajabas. Recarga y vuelve a intentarlo.";
 
 /** Serializa los cambios de reparto de un lote: armar, armar a mano, mover, reordenar y publicar esperan su turno. */
-async function lockBatch(tx: Tx, batchId: string): Promise<void> {
+export async function lockBatch(tx: Tx, batchId: string): Promise<void> {
   await tx.execute(sql`SELECT id FROM package_batches WHERE id = ${batchId} FOR UPDATE`);
 }
 
@@ -281,6 +283,33 @@ export const deliveryStorage: DeliveryStore & { listEmployeeIdsOnDelivery(): Pro
     });
   },
 
+  async forceCompleteRoute(routeId, reason, actorUserId) {
+    return inDeliveryTransaction(async (tx) => {
+      await lockBatchOfRoute(tx, routeId);
+      const [route] = await tx.update(deliveryRoutes).set({ status: "completed" }).where(and(eq(deliveryRoutes.id, routeId), eq(deliveryRoutes.status, "in_progress")));
+      if (route.affectedRows !== 1) return false;
+      const openStops = await tx.select({ id: deliveryRouteStops.id }).from(deliveryRouteStops).where(and(eq(deliveryRouteStops.routeId, routeId), inArray(deliveryRouteStops.status, ["pending", "arrived"])));
+      const stopIds = openStops.map((stop) => stop.id);
+      if (stopIds.length === 0) return true;
+      await tx.update(deliveryRouteStops).set({ status: "skipped" }).where(inArray(deliveryRouteStops.id, stopIds));
+      const affected = await tx.select({ id: packages.id, status: packages.status, attemptCount: packages.attemptCount }).from(packages).where(inArray(packages.routeStopId, stopIds));
+      for (const pkg of affected) {
+        const lastAttempt = pkg.attemptCount >= MAX_DELIVERY_ATTEMPTS;
+        const toStatus = lastAttempt ? "returned_to_xcargo" : "failed";
+        await tx.update(packages).set({ status: toStatus }).where(eq(packages.id, pkg.id));
+        await tx.insert(packageEvents).values({
+          id: randomUUID(),
+          packageId: pkg.id,
+          actorUserId,
+          fromStatus: pkg.status,
+          toStatus,
+          reason: `viaje cerrado por operaciones: ${reason}${lastAttempt ? ` · ${MAX_DELIVERY_ATTEMPTS}.er intento: devolver a XCargo` : ""}`.slice(0, 255),
+        });
+      }
+      return true;
+    });
+  },
+
   /** On the road (any day) or with a trip published for today; a trip published days ago and never started no longer blocks them. */
   async listEmployeeIdsOnDelivery() {
     const rows = await db
@@ -412,7 +441,7 @@ export const courierStorage: CourierStore = {
     });
   },
 
-  async closeStop({ stopId, stopStatus, packages: results, actorUserId }) {
+  async closeStop({ stopId, stopStatus, packages: results, position, actorUserId }) {
     return db.transaction(async (tx) => {
       // Only an open stop closes: a double tap or a retried request finds it closed and changes nothing.
       const [result] = await tx.update(deliveryRouteStops).set({ status: stopStatus }).where(and(eq(deliveryRouteStops.id, stopId), inArray(deliveryRouteStops.status, ["pending", "arrived"])));
@@ -422,10 +451,23 @@ export const courierStorage: CourierStore = {
       for (const entry of results) {
         if (!previous.has(entry.packageId)) continue;
         await tx.update(packages).set({ status: entry.status }).where(and(eq(packages.id, entry.packageId), eq(packages.routeStopId, stopId)));
-        await tx.insert(packageEvents).values({ id: randomUUID(), packageId: entry.packageId, actorUserId, fromStatus: previous.get(entry.packageId) ?? null, toStatus: entry.status, reason: entry.reason });
+        await tx.insert(packageEvents).values({
+          id: randomUUID(),
+          packageId: entry.packageId,
+          actorUserId,
+          fromStatus: previous.get(entry.packageId) ?? null,
+          toStatus: entry.status,
+          reason: entry.reason,
+          latitude: position ? String(position.latitude) : null,
+          longitude: position ? String(position.longitude) : null,
+        });
       }
       // Decide the trip's end inside the same transaction, so two last stops closed at once still finish it.
       const [stop] = await tx.select({ routeId: deliveryRouteStops.routeId }).from(deliveryRouteStops).where(eq(deliveryRouteStops.id, stopId));
+      if (position) {
+        const [owner] = await tx.select({ employeeId: deliveryRoutes.employeeId }).from(deliveryRoutes).where(eq(deliveryRoutes.id, stop.routeId));
+        if (owner) await tx.insert(employeeLocations).values({ id: randomUUID(), employeeId: owner.employeeId, latitude: String(position.latitude), longitude: String(position.longitude), source: "gps" });
+      }
       const [open] = await tx.select({ total: count() }).from(deliveryRouteStops).where(and(eq(deliveryRouteStops.routeId, stop.routeId), inArray(deliveryRouteStops.status, ["pending", "arrived"])));
       if (Number(open?.total ?? 0) > 0) return { closed: true, routeCompleted: false };
       await tx.update(deliveryRoutes).set({ status: "completed" }).where(and(eq(deliveryRoutes.id, stop.routeId), eq(deliveryRoutes.status, "in_progress")));
@@ -433,3 +475,30 @@ export const courierStorage: CourierStore = {
     });
   },};
 
+
+/** Data for the day board: the batch, its packages, its trips and each courier's latest position (last 24 h). */
+export async function loadDayBoardData(batchId: string) {
+  const batch = await db.query.packageBatches.findFirst({ where: eq(packageBatches.id, batchId) });
+  if (!batch) return null;
+  const [batchPackages, routes] = await Promise.all([
+    db
+      .select({ id: packages.id, status: packages.status, attemptCount: packages.attemptCount, recipientName: packages.recipientName, addressNormalized: packages.addressNormalized, routeStopId: packages.routeStopId })
+      .from(packages)
+      .where(eq(packages.batchId, batchId)),
+    deliveryStorage.listRoutes(batchId),
+  ]);
+  const employeeIds = [...new Set(routes.map((route) => route.employeeId))];
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const rows = employeeIds.length
+    ? await db
+        .select({ employeeId: employeeLocations.employeeId, latitude: employeeLocations.latitude, longitude: employeeLocations.longitude, recordedAt: employeeLocations.recordedAt })
+        .from(employeeLocations)
+        .where(and(inArray(employeeLocations.employeeId, employeeIds), gte(employeeLocations.recordedAt, since)))
+        .orderBy(desc(employeeLocations.recordedAt))
+    : [];
+  const locations = new Map<string, { latitude: number; longitude: number; recordedAt: Date }>();
+  for (const row of rows) {
+    if (!locations.has(row.employeeId)) locations.set(row.employeeId, { latitude: Number(row.latitude), longitude: Number(row.longitude), recordedAt: row.recordedAt });
+  }
+  return { batch: { id: batch.id, batchDate: batch.batchDate, status: batch.status }, packages: batchPackages, routes, locations };
+}

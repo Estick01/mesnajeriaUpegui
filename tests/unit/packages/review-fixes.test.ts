@@ -13,7 +13,7 @@ const base = { verificationCode: "A1", recipientName: "Ana", phone: "3001234567"
 
 function pkg(id: string, municipality: string | null, overrides: Partial<Package> = {}): Package {
   const row = validatePackageRows([{ ...base, verificationCode: id, municipality }])[0].value!;
-  return { id, batchId: "b1", ...row, weightKg: null, latitude: null, longitude: null, geocodeQuality: null, geocodeError: null, status: "received", attemptCount: 1, routeStopId: null, createdAt: new Date(), updatedAt: new Date(), ...overrides };
+  return { id, batchId: "b1", ...row, weightKg: null, latitude: null, longitude: null, geocodeQuality: null, geocodeError: null, status: "received", attemptCount: 1, routeStopId: null, warehouseReceivedAt: null, intakeScannedAt: null, intakeScannedByUserId: null, createdAt: new Date(), updatedAt: new Date(), ...overrides };
 }
 
 function geocodingStore(initial: Package[], cacheAgeDays = 0) {

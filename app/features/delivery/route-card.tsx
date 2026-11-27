@@ -5,6 +5,7 @@ import { Pill, PrimaryButton, SecondaryButton } from "../../components/page/page
 import { theme } from "../../lib/theme";
 import { formatClock, formatDuration, formatKm } from "./format";
 import { deliveryStyles as styles } from "./styles";
+import { FinishTripButton } from "./finish-trip-button";
 import type { DeliveryRoute } from "./types";
 
 const s = theme.brand.semantic;
@@ -18,6 +19,7 @@ type RouteCardProps = {
   busy: boolean;
   onPublish: () => void;
   onUnpublish: () => void;
+  onFinish: (reason: string) => void;
   onMoveStop: (stopId: string, targetRouteId: string) => void;
   onReorder: (stopIds: string[]) => void;
 };
@@ -48,7 +50,7 @@ const STATUS: Record<string, { label: string; tone: "neutral" | "brand" | "info"
   completed: { label: "Terminado", tone: "neutral" },
 };
 
-export function RouteCard({ route, color, moveTargets, busy, onPublish, onUnpublish, onMoveStop, onReorder }: RouteCardProps) {
+export function RouteCard({ route, color, moveTargets, busy, onPublish, onUnpublish, onFinish, onMoveStop, onReorder }: RouteCardProps) {
   const [open, setOpen] = useState(false);
   const [moving, setMoving] = useState<string | null>(null);
   const draft = route.status === "draft";
@@ -81,6 +83,7 @@ export function RouteCard({ route, color, moveTargets, busy, onPublish, onUnpubl
           {busy ? <ActivityIndicator size="small" color={s.brandPrimary} /> : null}
           {draft ? <PrimaryButton label="Publicar" onPress={onPublish} disabled={busy} /> : null}
           {route.status === "published" ? <SecondaryButton label="Volver a borrador" onPress={onUnpublish} /> : null}
+          {route.status === "in_progress" ? <FinishTripButton busy={busy} onFinish={onFinish} /> : null}
           <Pressable style={styles.iconButton} onPress={() => setOpen((value) => !value)} accessibilityRole="button" accessibilityLabel={open ? "Ocultar paradas" : "Ver paradas"}>
             <Ionicons name={open ? "chevron-up" : "chevron-down"} size={16} color={s.textSecondary} />
           </Pressable>

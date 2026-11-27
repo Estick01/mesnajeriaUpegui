@@ -7,6 +7,8 @@ import { theme } from "../../lib/theme";
 import { MAX_DELIVERY_ATTEMPTS } from "../../../shared/packages.types";
 import { formatClock } from "../delivery/format";
 import type { CourierStop, StopOutcome } from "./api";
+import { openStopDirections } from "./open-navigation";
+import { StopLabelScan } from "./stop-label-scan";
 
 const s = theme.brand.semantic;
 type HoverState = { pressed: boolean; hovered?: boolean };
@@ -103,7 +105,7 @@ export function StopCard({ stop, canClose, isNext, busy, onClose, openFailureKey
       {!closed ? (
         <View style={styles.actions}>
           {first?.phone ? <SecondaryButton label="Llamar" icon="call-outline" onPress={() => Linking.openURL(`tel:${first.phone}`)} /> : null}
-          {mapsUrl ? <SecondaryButton label="Cómo llegar" icon="navigate-outline" onPress={() => Linking.openURL(mapsUrl)} /> : null}
+          {mapsUrl ? <SecondaryButton label="Cómo llegar" icon="navigate-outline" onPress={() => void openStopDirections(stop, mapsUrl)} /> : null}
         </View>
       ) : null}
 
@@ -117,7 +119,8 @@ export function StopCard({ stop, canClose, isNext, busy, onClose, openFailureKey
       {!closed && canClose && confirming ? (
         <View style={styles.confirmBox}>
           <Text style={styles.confirmTitle}>Confirma el paquete que entregas</Text>
-          <Text style={styles.confirmHint}>Escribe los últimos 4 dígitos del TN de la etiqueta. La foto y la firma se toman en Xcargo Driver.</Text>
+          <Text style={styles.confirmHint}>Escanea la etiqueta o escribe los últimos 4 dígitos del TN. La foto y la firma se toman en Xcargo Driver.</Text>
+          <StopLabelScan packages={stop.packages} codes={codes} onCodes={setCodes} disabled={busy} />
           <View style={styles.codeRow}>
             {stop.packages.map((pkg, index) => (
               <TextInput
@@ -146,7 +149,8 @@ export function StopCard({ stop, canClose, isNext, busy, onClose, openFailureKey
                 ))}
               </View>
             </View>
-          ) : null}          <View style={styles.actions}>
+          ) : null}
+          <View style={styles.actions}>
             <PrimaryButton
               label={busy ? "Guardando…" : "Confirmar entrega"}
               icon="checkmark"

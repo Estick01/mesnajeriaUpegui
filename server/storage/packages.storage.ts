@@ -1,3 +1,4 @@
+import { nextAttemptCount } from "@/shared/packages.types";
 import { randomUUID } from "crypto";
 import { and, asc, between, count, desc, eq, inArray, like, or, sql } from "drizzle-orm";
 import type { NormalizedPackageRow } from "@/shared/packages.types";
@@ -48,12 +49,14 @@ export const packagesStorage: PackagesStore = {
 
   async markRetry(packageIds: string[], batchId: string, actorUserId: string) {
     await db.transaction(async (tx) => {
-      const current = await tx.select({ id: packages.id, status: packages.status }).from(packages).where(inArray(packages.id, packageIds));
-      await tx
-        .update(packages)
-        // routeStopId: null — the package leaves the previous day's stop, or it could never enter a new route.
-        .set({ batchId, status: "received", attemptCount: sql`${packages.attemptCount} + 1`, latitude: null, longitude: null, geocodeQuality: null, geocodeError: null, routeStopId: null })
-        .where(inArray(packages.id, packageIds));
+      const current = await tx.select({ id: packages.id, status: packages.status, attemptCount: packages.attemptCount }).from(packages).where(inArray(packages.id, packageIds));
+      for (const pkg of current) {
+        await tx
+          .update(packages)
+          // routeStopId: null — the package leaves the previous day's stop, or it could never enter a new route.
+          .set({ batchId, status: "received", attemptCount: nextAttemptCount(pkg.status, pkg.attemptCount), latitude: null, longitude: null, geocodeQuality: null, geocodeError: null, routeStopId: null, warehouseReceivedAt: null })
+          .where(eq(packages.id, pkg.id));
+      }
       await tx.insert(packageEvents).values(
         current.map((pkg) => ({ id: randomUUID(), packageId: pkg.id, actorUserId, fromStatus: pkg.status, toStatus: "received" as const, reason: "reintento" })),
       );

@@ -15,7 +15,8 @@ export const packageEvents = mysqlTable(
     reason: varchar("reason", { length: 255 }),
     latitude: decimal("latitude", { precision: 10, scale: 7 }),
     longitude: decimal("longitude", { precision: 10, scale: 7 }),
-    createdAt: timestamp("created_at").notNull().defaultNow(),
+    // Set by the app: MySQL NOW() uses the server zone while Drizzle reads timestamps as UTC.
+    createdAt: timestamp("created_at").notNull().defaultNow().$defaultFn(() => new Date()),
   },
   (table) => ({
     packageCreatedIdx: index("package_events_package_created_idx").on(table.packageId, table.createdAt),

@@ -22,6 +22,8 @@ type ManualPackageFormProps = {
   error: string | null;
   /** Resolves true when the package was created, so the form can clear itself. A point skips address geocoding. */
   onSubmit: (row: PackageInputRow, point: LatLng | null) => Promise<boolean>;
+  /** Guide read from a label that was not in the day's file; prefilled as the package code. */
+  initialCode?: string;
 };
 
 type TextField = "verificationCode" | "recipientName" | "phone" | "address" | "weightKg" | "notes";
@@ -59,10 +61,10 @@ function locatedStatus(located: Located): { tone: Tone; icon: keyof typeof Ionic
 }
 
 /** Adds one package to the day's batch without a file. The map point, when given, is the delivery location. */
-export function ManualPackageForm({ disabled, saving, error, onSubmit }: ManualPackageFormProps) {
+export function ManualPackageForm({ disabled, saving, error, onSubmit, initialCode }: ManualPackageFormProps) {
   const { width } = useWindowDimensions();
   const stacked = width < STACK_BELOW;
-  const [text, setText] = useState<TextForm>(emptyText);
+  const [text, setText] = useState<TextForm>(() => ({ ...emptyText(), ...(initialCode ? { verificationCode: initialCode } : {}) }));
   const [municipalityId, setMunicipalityId] = useState<number | null>(null);
   const [neighborhoodId, setNeighborhoodId] = useState<number | null>(null);
   const [point, setPoint] = useState<LatLng | null>(null);
@@ -84,9 +86,10 @@ export function ManualPackageForm({ disabled, saving, error, onSubmit }: ManualP
   const neighborhood = neighborhoods.find((option) => option.id === neighborhoodId) ?? null;
 
   // Start on Medellín, where most deliveries are.
+  const loadedMunicipalities = municipalitiesQuery.data;
   useEffect(() => {
-    if (municipalityId === null && municipalities.length) setMunicipalityId((municipalities.find((option) => option.code === "MED") ?? municipalities[0]).id);
-  }, [municipalities, municipalityId]);
+    if (municipalityId === null && loadedMunicipalities?.length) setMunicipalityId((loadedMunicipalities.find((option) => option.code === "MED") ?? loadedMunicipalities[0]).id);
+  }, [loadedMunicipalities, municipalityId]);
 
   const set = (field: TextField) => (value: string) => setText((current) => ({ ...current, [field]: value }));
 

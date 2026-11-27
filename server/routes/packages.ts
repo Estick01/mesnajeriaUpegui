@@ -1,6 +1,7 @@
 import { Router, type NextFunction, type Request, type Response } from "express";
 import multer from "multer";
 import { authenticate, requirePermission } from "../auth.js";
+import { intakeController } from "../controllers/intake.controller.js";
 import { packagesController } from "../controllers/packages.controller.js";
 import { HttpError } from "../errors/http-error.js";
 import { asyncHandler } from "../middleware/async-handler.js";
@@ -11,6 +12,7 @@ import {
   createBatchSchema,
   importProfileSchema,
   importRowsSchema,
+  intakeScanSchema,
   packageIdParamsSchema,
   packageListQuerySchema,
   updatePackageSchema,
@@ -35,6 +37,9 @@ const canImport = [authenticate, requirePermission("packages.import")];
 
 router.get("/package-batches", ...canRead, validate(batchListQuerySchema, "query"), asyncHandler(packagesController.listBatches));
 router.post("/package-batches", ...canImport, validate(createBatchSchema), asyncHandler(packagesController.createBatch));
+// Warehouse intake: scan each label to confirm which of the day's packages physically arrived.
+router.get("/package-batches/:id/intake", ...canImport, validate(batchIdParamsSchema, "params"), asyncHandler(intakeController.summary));
+router.post("/package-batches/:id/intake/scan", ...canImport, validate(batchIdParamsSchema, "params"), validate(intakeScanSchema), asyncHandler(intakeController.scan));
 router.get("/package-batches/:id", ...canRead, validate(batchIdParamsSchema, "params"), asyncHandler(packagesController.getBatch));
 router.post(
   "/package-batches/:id/manifest",

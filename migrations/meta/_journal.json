@@ -141,6 +141,20 @@
                         "when":  1795728061146,
                         "tag":  "0019_delivery_stop_evidences",
                         "breakpoints":  true
+                    },
+                    {
+                        "idx":  20,
+                        "version":  "5",
+                        "when":  1795808191543,
+                        "tag":  "0020_batch_closing",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  21,
+                        "version":  "5",
+                        "when":  1795814860116,
+                        "tag":  "0021_package_intake_scan",
+                        "breakpoints":  true
                     }
                 ]
 }

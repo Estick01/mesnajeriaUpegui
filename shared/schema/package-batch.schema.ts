@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { date, mysqlEnum, mysqlTable, text, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
+import { date, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
 import { PACKAGE_BATCH_SOURCE_VALUES, PACKAGE_BATCH_STATUS_VALUES, UUID_LENGTH, lifecycleDates } from "./common";
 import { users } from "./user.schema";
 
@@ -13,6 +13,9 @@ export const packageBatches = mysqlTable(
     originalFileName: varchar("original_file_name", { length: 255 }),
     createdByUserId: varchar("created_by_user_id", { length: UUID_LENGTH }).notNull().references(() => users.id),
     notes: text("notes"),
+    closedAt: timestamp("closed_at"),
+    closedByUserId: varchar("closed_by_user_id", { length: UUID_LENGTH }).references(() => users.id),
+    closingNotes: text("closing_notes"),
     ...lifecycleDates,
   },
   (table) => ({

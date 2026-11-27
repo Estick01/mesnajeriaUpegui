@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { decimal, index, int, mysqlEnum, mysqlTable, text, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
+import { decimal, index, int, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
 import { GEOCODE_QUALITY_VALUES, PACKAGE_STATUS_VALUES, UUID_LENGTH, lifecycleDates } from "./common";
 import { deliveryRouteStops } from "./delivery-route-stop.schema";
 import { packageBatches } from "./package-batch.schema";
@@ -28,6 +28,11 @@ export const packages = mysqlTable(
     status: mysqlEnum("status", PACKAGE_STATUS_VALUES).notNull().default("received"),
     attemptCount: int("attempt_count").notNull().default(1),
     routeStopId: varchar("route_stop_id", { length: UUID_LENGTH }).references(() => deliveryRouteStops.id),
+    /** When a package that was not delivered was confirmed back in the warehouse at day closing. */
+    warehouseReceivedAt: timestamp("warehouse_received_at"),
+    /** When the package physically arrived at the warehouse in the morning (its label was scanned at intake). */
+    intakeScannedAt: timestamp("intake_scanned_at"),
+    intakeScannedByUserId: varchar("intake_scanned_by_user_id", { length: UUID_LENGTH }),
     ...lifecycleDates,
   },
   (table) => ({

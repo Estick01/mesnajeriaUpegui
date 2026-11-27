@@ -1,3 +1,4 @@
+import { nextAttemptCount } from "@/shared/packages.types";
 import type { PackageBatch, Package } from "@/shared/schema/index";
 import type { PackageStatus } from "@/shared/schema/common";
 import type { NormalizedPackageRow } from "@/shared/packages.types";
@@ -13,7 +14,7 @@ export function createFakePackagesStore() {
 
   function addBatch(batchDate: string, status: PackageBatch["status"] = "open"): PackageBatch {
     sequence += 1;
-    const batch = { id: `batch-${sequence}`, batchDate, status, source: "file", originalFileName: null, createdByUserId: "u1", notes: null, createdAt: new Date(), updatedAt: new Date() } satisfies PackageBatch;
+    const batch = { id: `batch-${sequence}`, batchDate, status, source: "file", originalFileName: null, createdByUserId: "u1", notes: null, closedAt: null, closedByUserId: null, closingNotes: null, createdAt: new Date(), updatedAt: new Date() } satisfies PackageBatch;
     batches.set(batch.id, batch);
     return batch;
   }
@@ -30,7 +31,7 @@ export function createFakePackagesStore() {
       geocodeQuality: null,
       geocodeError: null,
       status: "received",
-      attemptCount: 1, routeStopId: null,
+      attemptCount: 1, routeStopId: null, warehouseReceivedAt: null, intakeScannedAt: null, intakeScannedByUserId: null,
       createdAt: new Date(),
       updatedAt: new Date(),
       ...overrides,
@@ -57,7 +58,7 @@ export function createFakePackagesStore() {
     async markRetry(packageIds, batchId) {
       packageIds.forEach((id) => {
         const pkg = packages.get(id)!;
-        packages.set(id, { ...pkg, batchId, status: "received", attemptCount: pkg.attemptCount + 1 });
+        packages.set(id, { ...pkg, batchId, status: "received", attemptCount: nextAttemptCount(pkg.status, pkg.attemptCount), routeStopId: null });
         events.push({ packageId: id, fromStatus: pkg.status, toStatus: "received", reason: "reintento" });
       });
     },

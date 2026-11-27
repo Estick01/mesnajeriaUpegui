@@ -29,6 +29,9 @@ export const deliveryApi = {
   publish(routeId: string) {
     return apiClient.post<void>(`/delivery-routes/${routeId}/publish`);
   },
+  finish(routeId: string, reason: string) {
+    return apiClient.post<void>(`/delivery-routes/${routeId}/finish`, { reason });
+  },
   unpublish(routeId: string) {
     return apiClient.post<void>(`/delivery-routes/${routeId}/unpublish`);
   },

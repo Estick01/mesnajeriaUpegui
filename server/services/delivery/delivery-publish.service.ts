@@ -1,7 +1,10 @@
 import { HttpError } from "../../errors/http-error.js";
 import type { DeliveryStore } from "./delivery-store.js";
 
-export type DeliveryRouteEvent = { type: "delivery-route.published" | "delivery-route.unpublished"; routeId: string; employeeId: string };
+export type DeliveryRouteEvent = { type: "delivery-route.published" | "delivery-route.unpublished" | "delivery-route.finished"; routeId: string; employeeId: string };
+
+const MIN_FINISH_REASON = 3;
+const MAX_FINISH_REASON = 200;
 export type PublisherDeps = { store: DeliveryStore; notify: (event: DeliveryRouteEvent) => void };
 export type PublishAllResult = { published: string[]; failed: { routeId: string; message: string }[] };
 
@@ -35,6 +38,17 @@ export function createDeliveryPublisher({ store, notify }: PublisherDeps) {
         }
       }
       return result;
+    },
+
+    /** Operations closes a trip left on the road (broken bike, courier unreachable): what was not delivered stays not delivered. */
+    async finishRoute(routeId: string, reason: string, actorUserId: string): Promise<void> {
+      const cleanReason = reason.trim();
+      if (cleanReason.length < MIN_FINISH_REASON || cleanReason.length > MAX_FINISH_REASON) throw new HttpError(400, "Escribe por qué se termina el viaje (3 a 200 caracteres)");
+      const route = await store.getRoute(routeId);
+      if (!route) throw new HttpError(404, "Viaje no encontrado");
+      if (route.status !== "in_progress") throw new HttpError(409, "Solo se puede terminar un viaje que está en ruta");
+      if (!(await store.forceCompleteRoute(route.id, cleanReason, actorUserId))) throw new HttpError(409, "El viaje ya terminó o cambió; recarga la pantalla", "DELIVERY_CHANGED");
+      notify({ type: "delivery-route.finished", routeId: route.id, employeeId: route.employeeId });
     },
 
     async unpublish(routeId: string, actorUserId: string): Promise<void> {

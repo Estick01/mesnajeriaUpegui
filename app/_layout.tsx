@@ -1,4 +1,6 @@
 import { Stack } from "expo-router";
+// Defines the background location task at load time (Android may start the app only to deliver locations to it).
+import "../native/trip-location-task";
 import { AppProviders } from "./lib/auth";
 import { theme } from "./lib/theme";
 
@@ -28,6 +30,7 @@ export default function RootLayout() {
             headerShown: false,
           }}
         />
+        <Stack.Screen name="web-only" options={{ headerShown: false }} />
         <Stack.Screen name="service/[id]" options={{ title: "Detalle del servicio" }} />
       </Stack>
     </AppProviders>

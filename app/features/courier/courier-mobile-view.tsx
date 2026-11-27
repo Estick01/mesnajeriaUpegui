@@ -1,12 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useRef, useState } from "react";
-import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { BackHandler, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { EmptyState, NoticeBanner, Pill, PrimaryButton, SecondaryButton, type Notice, type Tone } from "../../components/page/page-kit";
 import { BottomSheet } from "../../components/sheets/bottom-sheet";
 import { theme } from "../../lib/theme";
 import { formatClock } from "../delivery/format";
 import type { CourierRoute, Depot, StopOutcome } from "./api";
 import { CourierRouteMap, buildNavigationUrl } from "./courier-route-map";
+import { openNavigation } from "./open-navigation";
 import { StopList, type StopRequest } from "./stop-list";
 
 const s = theme.brand.semantic;
@@ -36,11 +38,22 @@ type CourierMobileViewProps = {
 /** Phone layout, like delivery apps: full-screen map, a floating trip card and a draggable sheet with the stops. */
 export function CourierMobileView({ routes, depot, loading, notice, onDismissNotice, startingRouteId, onStart, closingStopId, onCloseStop }: CourierMobileViewProps) {
   const window = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const [measured, setMeasured] = useState(0);
   // Until the container reports its size, estimate it (window minus the bottom tab bar) so the sheet shows at once.
   const height = measured || Math.max(window.height - 76, 320);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [snapRequest, setSnapRequest] = useState<{ index: number; key: number } | null>(null);
+  // Android back button: lower an open sheet first, like delivery apps; only from the lowest position it leaves.
+  const sheetIndexRef = useRef(0);
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (sheetIndexRef.current === 0) return false;
+      setSnapRequest({ index: 0, key: Date.now() });
+      return true;
+    });
+    return () => subscription.remove();
+  }, []);
   const [failureRequest, setFailureRequest] = useState<StopRequest | null>(null);
   const [confirmRequest, setConfirmRequest] = useState<StopRequest | null>(null);
   const listRef = useRef<ScrollView>(null);
@@ -154,10 +167,10 @@ export function CourierMobileView({ routes, depot, loading, notice, onDismissNot
   return (
     <View style={styles.screen} onLayout={(event) => setMeasured(event.nativeEvent.layout.height)}>
       <View style={StyleSheet.absoluteFill}>
-        <CourierRouteMap depot={depot} stops={stops} nextStopId={inProgress ? next?.id ?? null : null} fill fitPadding={{ top: TOP_CARD_SPACE + 16, bottom: PEEK + 24, left: 32, right: 32 }} />
+        <CourierRouteMap routeId={route.id} depot={depot} stops={stops} nextStopId={inProgress ? next?.id ?? null : null} fill fitPadding={{ top: TOP_CARD_SPACE + 16 + insets.top, bottom: PEEK + 24, left: 32, right: 32 }} />
       </View>
 
-      <View style={styles.topArea} pointerEvents="box-none">
+      <View style={[styles.topArea, { top: 12 + insets.top }]} pointerEvents="box-none">
         <View style={styles.topCard}>
           <View style={styles.topCopy}>
             <View style={styles.topTitleRow}>
@@ -172,7 +185,7 @@ export function CourierMobileView({ routes, depot, loading, notice, onDismissNot
             </View>
           </View>
           {navigation ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Navegar en Google Maps" onPress={() => Linking.openURL(navigation.url)} style={({ pressed }) => [styles.navButton, pressed && styles.pressed]}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Navegar en Google Maps" onPress={() => void openNavigation(stops)} style={({ pressed }) => [styles.navButton, pressed && styles.pressed]}>
               <Ionicons name="navigate" size={20} color={s.textInverse} />
             </Pressable>
           ) : null}
@@ -190,7 +203,7 @@ export function CourierMobileView({ routes, depot, loading, notice, onDismissNot
       </View>
 
       {height ? (
-        <BottomSheet containerHeight={height} snapPoints={snapPoints} header={header} requestedSnap={snapRequest}>
+        <BottomSheet containerHeight={height} snapPoints={snapPoints} header={header} requestedSnap={snapRequest} onSnapChange={(index) => (sheetIndexRef.current = index)}>
           <ScrollView ref={listRef} contentContainerStyle={styles.list} nestedScrollEnabled>
             <StopList stops={stops} canClose={inProgress} closingStopId={closingStopId} onCloseStop={onCloseStop} failureRequest={failureRequest} confirmRequest={confirmRequest} />
           </ScrollView>

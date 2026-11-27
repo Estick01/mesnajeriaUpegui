@@ -7,7 +7,7 @@ import { validatePackageRows } from "@/server/services/packages/package-row-vali
 
 function makePackage(id: string, address: string, overrides: Partial<Package> = {}): Package {
   const row = validatePackageRows([{ verificationCode: id, recipientName: "Ana", phone: "3001234567", address }])[0].value!;
-  return { id, batchId: "b1", ...row, weightKg: null, latitude: null, longitude: null, geocodeQuality: null, geocodeError: null, status: "received", attemptCount: 1, routeStopId: null, createdAt: new Date(), updatedAt: new Date(), ...overrides };
+  return { id, batchId: "b1", ...row, weightKg: null, latitude: null, longitude: null, geocodeQuality: null, geocodeError: null, status: "received", attemptCount: 1, routeStopId: null, warehouseReceivedAt: null, intakeScannedAt: null, intakeScannedByUserId: null, createdAt: new Date(), updatedAt: new Date(), ...overrides };
 }
 
 function createFakeStore(initial: Package[]) {

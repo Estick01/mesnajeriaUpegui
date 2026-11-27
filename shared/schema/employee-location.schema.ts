@@ -10,7 +10,8 @@ export const employeeLocations = mysqlTable("employee_locations", {
   longitude: decimal("longitude", { precision: 10, scale: 7 }).notNull(),
   accuracyMeters: decimal("accuracy_meters", { precision: 8, scale: 2 }),
   source: mysqlEnum("source", LOCATION_SOURCE_VALUES).notNull().default("gps"),
-  recordedAt: timestamp("recorded_at").notNull().defaultNow(),
+  // Set by the app: MySQL NOW() uses the server zone while Drizzle reads timestamps as UTC.
+  recordedAt: timestamp("recorded_at").notNull().defaultNow().$defaultFn(() => new Date()),
 }, (table) => ({
   employeeRecordedIdx: index("employee_locations_employee_recorded_idx").on(table.employeeId, table.recordedAt),
 }));

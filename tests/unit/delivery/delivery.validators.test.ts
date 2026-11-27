@@ -33,3 +33,12 @@ describe("validadores de reparto", () => {
     expect(reorderStopsSchema.safeParse({ stopIds: [id(1), id(1)] }).success).toBe(false);
   });
 });
+
+describe("cierre de parada con ubicación", () => {
+  it("acepta la ubicación del colaborador y rechaza coordenadas imposibles", async () => {
+    const { closeStopSchema } = await import("@/server/validators/delivery.validators");
+    expect(closeStopSchema.safeParse({ confirmations: ["2715"], latitude: 6.24, longitude: -75.58 }).success).toBe(true);
+    expect(closeStopSchema.safeParse({ confirmations: ["2715"], latitude: 95, longitude: -75.58 }).success).toBe(false);
+    expect(closeStopSchema.safeParse({ confirmations: ["2715"], latitude: 6.24 }).success).toBe(false);
+  });
+});

@@ -1,10 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Linking, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Platform, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { EmptyState, NoticeBanner, PageHeader, PageScreen, Panel, Pill, PrimaryButton, SecondaryButton, type Notice, type Tone } from "../../components/page/page-kit";
 import { theme } from "../../lib/theme";
 import { formatClock, formatDuration, formatKm } from "../delivery/format";
+import { getCurrentPosition } from "../../lib/current-position";
 import { courierApi, type CourierRoute, type Depot, type StopOutcome } from "./api";
+import { openNavigation } from "./open-navigation";
+import { useTripLocation } from "./use-trip-location";
 import { CourierMobileView } from "./courier-mobile-view";
 import { CourierRouteMap, buildNavigationUrl } from "./courier-route-map";
 import { StopList } from "./stop-list";
@@ -57,10 +60,10 @@ function TripPanel({ route, depot, onStart, starting, closingStopId, onCloseStop
         <View style={styles.track} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: stops.length, now: done }}>
           <View style={[styles.fill, { width: `${Math.round(progress * 100)}%` }]} />
         </View>
-        <CourierRouteMap depot={depot} stops={stops} nextStopId={inProgress ? next?.id ?? null : null} height={width < 760 ? 280 : 380} />
+        <CourierRouteMap routeId={route.id} depot={depot} stops={stops} nextStopId={inProgress ? next?.id ?? null : null} height={width < 760 ? 280 : 380} />
         {navigation ? (
           <View style={styles.navRow}>
-            <SecondaryButton label="Navegar en Google Maps" icon="navigate" onPress={() => Linking.openURL(navigation.url)} />
+            <SecondaryButton label="Navegar en Google Maps" icon="navigate" onPress={() => void openNavigation(stops)} />
             <Text style={styles.hint}>
               {navigation.count === 1 ? "Abre la ruta a la siguiente parada." : `Abre la ruta con las próximas ${navigation.count} paradas en orden.`}
             </Text>
@@ -86,6 +89,7 @@ export function CourierDeliveryScreen() {
   const { width } = useWindowDimensions();
   const phone = width < 760;
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [trackingNoticeDismissed, setTrackingNoticeDismissed] = useState(false);
   const routesQuery = useQuery({ queryKey: ["courier-routes"], queryFn: courierApi.myRoutes, refetchInterval: 60_000 });
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["courier-routes"] });
   const onError = (error: unknown) => setNotice({ tone: "error", text: errorText(error) });
@@ -99,7 +103,11 @@ export function CourierDeliveryScreen() {
     onError,
   });
   const closeStop = useMutation({
-    mutationFn: ({ stopId, outcome }: { stopId: string; outcome: StopOutcome }) => courierApi.closeStop(stopId, outcome),
+    // The position travels with the close when the phone gives it; without it the delivery still goes through.
+    mutationFn: async ({ stopId, outcome }: { stopId: string; outcome: StopOutcome }) => {
+      const position = await getCurrentPosition();
+      return courierApi.closeStop(stopId, position ? { ...outcome, latitude: position.latitude, longitude: position.longitude } : outcome);
+    },
     onSuccess: async (_data, { outcome }) => {
       const delivered = outcome.confirmations.length;
       setNotice(
@@ -115,6 +123,14 @@ export function CourierDeliveryScreen() {
   });
 
   const routes = routesQuery.data?.routes ?? [];
+  const trackingMode = useTripLocation(routes.some((route) => route.status === "in_progress"));
+  // In the Android app, say when the trip cannot be followed with the screen off.
+  const trackingNotice: Notice | null =
+    Platform.OS === "web" || !trackingMode || trackingMode === "background" || trackingNoticeDismissed
+      ? null
+      : trackingMode === "denied"
+        ? { tone: "warn", text: "Sin permiso de ubicación la bodega no ve por dónde vas. Actívalo en Ajustes > Apps > Upegui Conductor." }
+        : { tone: "warn", text: "La ubicación solo se envía con la app abierta. Para enviarla con la pantalla apagada, elige «Permitir todo el tiempo» en los permisos de ubicación." };
   const depot = routesQuery.data?.depot ?? null;
 
   if (phone) {
@@ -123,8 +139,11 @@ export function CourierDeliveryScreen() {
         routes={routes}
         depot={depot}
         loading={routesQuery.isLoading}
-        notice={notice ?? (routesQuery.error ? { tone: "error", text: errorText(routesQuery.error) } : null)}
-        onDismissNotice={() => setNotice(null)}
+        notice={notice ?? (routesQuery.error ? { tone: "error", text: errorText(routesQuery.error) } : trackingNotice)}
+        onDismissNotice={() => {
+          if (!notice) setTrackingNoticeDismissed(true);
+          setNotice(null);
+        }}
         startingRouteId={start.isPending ? start.variables ?? null : null}
         onStart={(routeId) => start.mutate(routeId)}
         closingStopId={closeStop.isPending ? closeStop.variables?.stopId ?? null : null}

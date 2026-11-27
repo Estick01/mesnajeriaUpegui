@@ -46,6 +46,7 @@ function route(id: string, employeeId: string, status: DeliveryRouteStatus, stop
 function fakeStore(initial: CourierRoute[], corporateWork: Record<string, number> = {}) {
   let routes = initial;
   const events: { packageId: string; to: PackageStatus; reason: string }[] = [];
+  const positions: ({ latitude: number; longitude: number } | null)[] = [];
   const store: CourierStore = {
     async listCourierRoutes(employeeId) {
       return routes.filter((r) => r.employeeId === employeeId && r.status !== "draft");
@@ -67,7 +68,8 @@ function fakeStore(initial: CourierRoute[], corporateWork: Record<string, number
       );
       return true;
     },
-    async closeStop({ stopId, stopStatus, packages }) {
+    async closeStop({ stopId, stopStatus, packages, position }) {
+      positions.push(position);
       const owner = routes.find((r) => r.stops.some((s) => s.id === stopId))!;
       const stop = owner.stops.find((s) => s.id === stopId)!;
       if (stop.status !== "pending" && stop.status !== "arrived") return { closed: false, routeCompleted: false };
@@ -82,7 +84,7 @@ function fakeStore(initial: CourierRoute[], corporateWork: Record<string, number
       return { closed: true, routeCompleted };
     },
   };
-  return { store, events, get: (id: string) => routes.find((r) => r.id === id)! };
+  return { store, events, positions, get: (id: string) => routes.find((r) => r.id === id)! };
 }
 
 /** What the courier sends: the TN endings of the packages handed over (any order) and why the rest were not. */
@@ -198,6 +200,13 @@ describe("reparto del colaborador", () => {
     fake.store.closeStop = async () => ({ closed: false, routeCompleted: false });
     await expect(courier.closeStop("e1", "s1", outcome(["2715"]), "u1")).rejects.toMatchObject({ status: 409 });
     fake.store.closeStop = original;
+  });
+
+  it("guarda dónde estaba el colaborador al cerrar la parada, si la envió", async () => {
+    await courier.start("e1", "r1", "u1");
+    await courier.closeStop("e1", "s1", { ...outcome(["2715"]), latitude: 6.24, longitude: -75.58 }, "u1");
+    await courier.closeStop("e1", "s2", outcome(["9001", "9002"]), "u1");
+    expect(fake.positions).toEqual([{ latitude: 6.24, longitude: -75.58 }, null]);
   });
 
   it("solo un viaje en curso a la vez", async () => {

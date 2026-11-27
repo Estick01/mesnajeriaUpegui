@@ -22,12 +22,14 @@ export type CourierRoute = Omit<RouteWithStops, "stops"> & { stops: CourierStop[
  * What the courier sends for a stop: the TN endings of the packages handed over, in any order (recipients and visible TN
  * prefixes can look the same, so the server pairs codes with packages), and why the packages without a code were not delivered.
  */
-export type StopOutcome = { confirmations: string[]; reason?: string };
+export type StopOutcome = { confirmations: string[]; reason?: string; latitude?: number; longitude?: number };
 
 export type CloseStopInput = {
   stopId: string;
   stopStatus: DeliveryStopStatus;
   packages: { packageId: string; status: PackageStatus; reason: string }[];
+  /** Where the courier was when closing the stop (§5.5), if the phone gave it. */
+  position: { latitude: number; longitude: number } | null;
   actorUserId: string;
 };
 
@@ -137,7 +139,8 @@ export function createCourierDelivery({ store, now }: { store: CourierStore; now
 
       const outcomes = resolveOutcomes(stop, input);
       const stopStatus: DeliveryStopStatus = outcomes.some((outcome) => outcome.delivered) ? "completed" : "failed";
-      const { closed } = await store.closeStop({ stopId, stopStatus, packages: outcomes.map(({ delivered: _delivered, ...rest }) => rest), actorUserId });
+      const position = input.latitude !== undefined && input.longitude !== undefined ? { latitude: input.latitude, longitude: input.longitude } : null;
+      const { closed } = await store.closeStop({ stopId, stopStatus, packages: outcomes.map(({ delivered: _delivered, ...rest }) => rest), position, actorUserId });
       if (!closed) throw new HttpError(409, "Esta parada ya se cerró");
     },
   };

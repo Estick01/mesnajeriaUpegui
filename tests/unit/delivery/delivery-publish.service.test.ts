@@ -76,3 +76,30 @@ describe("publicar viajes", () => {
     await expect(publisher.unpublish(routes[0].id, "u1")).rejects.toMatchObject({ status: 409 });
   });
 });
+
+describe("terminar un viaje desde operaciones", () => {
+  it("solo se termina un viaje en curso y exige motivo", async () => {
+    const { routes, publisher } = await setup();
+    await publisher.publish(routes[0].id, "u1");
+    await expect(publisher.finishRoute(routes[0].id, "Se varó la moto", "u1")).rejects.toMatchObject({ status: 409 });
+  });
+
+  it("las paradas abiertas quedan omitidas y sus paquetes no entregados; el tercer intento vuelve a XCargo", async () => {
+    const { fake, routes, notify, publisher } = await setup();
+    const route = routes[0];
+    const [firstPackage] = route.stops[0].packageIds;
+    fake.packages.set(firstPackage, { ...fake.packages.get(firstPackage)!, attemptCount: 3 });
+    await publisher.publish(route.id, "u1");
+    await fake.store.setRouteStatus(route.id, "in_progress", "out_for_delivery", "u1");
+    await expect(publisher.finishRoute(route.id, " ", "u1")).rejects.toMatchObject({ status: 400 });
+
+    await publisher.finishRoute(route.id, "Se varó la moto", "u1");
+    const after = fake.getRoutes().find((candidate) => candidate.id === route.id)!;
+    expect(after.status).toBe("completed");
+    expect(after.stops.every((stop) => stop.status === "skipped")).toBe(true);
+    expect(fake.packages.get(firstPackage)?.status).toBe("returned_to_xcargo");
+    const others = after.stops.flatMap((stop) => stop.packageIds).filter((id) => id !== firstPackage);
+    others.forEach((id) => expect(fake.packages.get(id)?.status).toBe("failed"));
+    expect(notify).toHaveBeenLastCalledWith({ type: "delivery-route.finished", routeId: route.id, employeeId: route.employeeId });
+  });
+});

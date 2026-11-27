@@ -9,6 +9,7 @@ import { packagesApi, type PackageEdit } from "./api";
 import { BatchDateStepper, batchStats, todayIso } from "./batch-header";
 import { ImportPanel } from "./import-panel";
 import { ImportPreview } from "./import-preview";
+import { IntakePanel } from "./intake-panel";
 import { ManualPackageForm } from "./manual-package-form";
 import { ReviewQueue } from "./review-queue";
 import { styles } from "./styles";
@@ -33,6 +34,8 @@ export function PackagesScreen() {
   const queryClient = useQueryClient();
   const [batchDate, setBatchDate] = useState(todayIso());
   const [view, setView] = useState<PackagesView>("load");
+  /** Guide scanned at intake that was not in the file: opens "Agregar a mano" with it. */
+  const [manualCode, setManualCode] = useState<string | undefined>(undefined);
   const [pending, setPending] = useState<{ rows: PackageInputRow[]; preview: PreviewData } | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [manualError, setManualError] = useState<string | null>(null);
@@ -176,6 +179,7 @@ export function PackagesScreen() {
           onChange={setView}
           options={[
             { label: "Cargar archivo", value: "load" },
+            { label: "Recibir en bodega", value: "intake" },
             { label: "Agregar a mano", value: "manual" },
             { label: "Por revisar", value: "review", count: reviewCount },
           ]}
@@ -196,7 +200,26 @@ export function PackagesScreen() {
         )
       ) : null}
 
-      {!batchQuery.isLoading && view === "manual" ? <ManualPackageForm disabled={closed} saving={manualMutation.isPending} error={manualError} onSubmit={addManual} /> : null}
+      {!batchQuery.isLoading && view === "intake" ? (
+        batch ? (
+          <IntakePanel
+            batchId={batch.id}
+            closed={closed}
+            onAddManually={(code) => {
+              setManualCode(code);
+              setView("manual");
+            }}
+          />
+        ) : (
+          <Panel>
+            <EmptyState icon="scan-outline" title="Todavía no hay paquetes este día" copy="Carga primero el archivo de XCargo; luego escanea cada etiqueta al recibir el cargamento para saber qué llegó." />
+          </Panel>
+        )
+      ) : null}
+
+      {!batchQuery.isLoading && view === "manual" ? (
+        <ManualPackageForm key={manualCode ?? "manual"} initialCode={manualCode} disabled={closed} saving={manualMutation.isPending} error={manualError} onSubmit={addManual} />
+      ) : null}
 
       {!batchQuery.isLoading && view === "review" && !batch ? (
         <Panel>

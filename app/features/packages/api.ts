@@ -1,6 +1,6 @@
 import { apiClient } from "../../lib/api";
 import type { ColumnMapping, ImportPreview, ImportResult, ManifestParseResult, PackageInputRow } from "../../../shared/packages.types";
-import type { BatchRecord, GeocodeSummary, PackageRecord, PackageStatus, PickedFile } from "./types";
+import type { BatchRecord, GeocodeSummary, PackageRecord, PackageStatus, PickedFile, IntakeScanResult, IntakeSummary } from "./types";
 
 const MAX_GEOCODE_ROUNDS = 15;
 
@@ -55,6 +55,12 @@ export const packagesApi = {
   },
   list(batchId: string, status?: PackageStatus) {
     return apiClient.get<PackageRecord[]>(`/package-batches/${batchId}/packages`, { status, limit: 100, offset: 0 });
+  },
+  intakeSummary(batchId: string) {
+    return apiClient.get<IntakeSummary>(`/package-batches/${batchId}/intake`);
+  },
+  intakeScan(batchId: string, code: string) {
+    return apiClient.post<IntakeScanResult>(`/package-batches/${batchId}/intake/scan`, { code });
   },
   /** The package with exactly this code in the batch, if any. */
   async findByCode(batchId: string, code: string): Promise<PackageRecord | null> {

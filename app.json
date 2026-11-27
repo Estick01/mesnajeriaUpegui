@@ -1,17 +1,49 @@
 {
   "expo": {
-    "name": "Legal Trace Platform",
+    "name": "Upegui Conductor",
     "slug": "legal-trace-platform",
     "scheme": "legaltrace",
+    "version": "0.1.0",
+    "orientation": "portrait",
     "web": {
+      "name": "Legal Trace Platform",
       "bundler": "metro"
+    },
+    "android": {
+      "package": "com.solucionesupegui.conductor",
+      "versionCode": 1,
+      "softwareKeyboardLayoutMode": "resize",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION",
+        "CAMERA",
+        "VIBRATE"
+      ],
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "plugins": [
       "expo-router",
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Soluciones Upegui usa tu ubicacion durante la operacion para optimizar recogidas y entregas."
+          "locationWhenInUsePermission": "Soluciones Upegui usa tu ubicacion durante la operacion para optimizar recogidas y entregas.",
+          "locationAlwaysAndWhenInUsePermission": "Durante un viaje de reparto, Soluciones Upegui envia tu ubicacion aunque la pantalla este apagada, para que la bodega vea por donde vas.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Soluciones Upegui usa la camara para leer la etiqueta del paquete al recibirlo y al entregarlo.",
+          "recordAudioAndroid": false
         }
       ]
     ]

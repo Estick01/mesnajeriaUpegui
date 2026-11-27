@@ -13,7 +13,7 @@ function setupCors() {
   const configuredOrigins = new Set(
     (process.env.CORS_ALLOWED_ORIGINS ?? "")
       .split(",")
-      .map((origin) => origin.trim())
+      .map((origin: string) => origin.trim())
       .filter(Boolean),
   );
 
