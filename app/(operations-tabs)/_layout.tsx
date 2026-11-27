@@ -1,0 +1,47 @@
+import { Ionicons } from "@expo/vector-icons";
+import { Tabs } from "expo-router";
+import { Platform, useWindowDimensions } from "react-native";
+import { RoleDesktopShell } from "../components/web/client-desktop-shell";
+import { RequireRoleFamily } from "../features/role-guard";
+import { useAuth } from "../lib/auth";
+import { breakpoints, getTabBarOptions } from "../lib/theme";
+
+type IconName = keyof typeof Ionicons.glyphMap;
+
+function tabIcon(name: IconName, activeName: IconName) {
+  function TabIcon({ color, size, focused }: { color: string; size: number; focused: boolean }) {
+    return <Ionicons name={focused ? activeName : name} size={size - 2} color={color} />;
+  }
+  return TabIcon;
+}
+
+export default function OperationsTabsLayout() {
+  const { width } = useWindowDimensions();
+  const { user, logout } = useAuth();
+  const desktopWeb = Platform.OS === "web" && width >= breakpoints.desktop;
+
+  const tabs = (
+    <Tabs screenOptions={getTabBarOptions(desktopWeb)}>
+      <Tabs.Screen name="index" options={{ href: null }} />
+      <Tabs.Screen name="my-delivery" options={{ title: "Reparto", tabBarIcon: tabIcon("cube-outline", "cube") }} />
+      <Tabs.Screen name="available" options={{ title: "Disponibles", tabBarIcon: tabIcon("file-tray-outline", "file-tray") }} />
+      <Tabs.Screen name="assigned" options={{ title: "Asignadas", tabBarIcon: tabIcon("briefcase-outline", "briefcase") }} />
+      <Tabs.Screen name="active" options={{ title: "En curso", tabBarIcon: tabIcon("walk-outline", "walk") }} />
+      <Tabs.Screen name="history" options={{ title: "Historial", tabBarIcon: tabIcon("time-outline", "time") }} />
+      <Tabs.Screen name="services" options={{ href: null }} />
+      <Tabs.Screen name="account" options={{ title: "Cuenta", tabBarIcon: tabIcon("person-circle-outline", "person-circle") }} />
+    </Tabs>
+  );
+
+  return (
+    <RequireRoleFamily family="operations">
+      {desktopWeb ? (
+        <RoleDesktopShell user={user} role="operations" onLogout={logout}>
+          {tabs}
+        </RoleDesktopShell>
+      ) : (
+        tabs
+      )}
+    </RequireRoleFamily>
+  );
+}

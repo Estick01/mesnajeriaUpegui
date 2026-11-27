@@ -1,0 +1,18 @@
+import { Router } from "express";
+import { authenticate, requireAnyPermission, requirePermission } from "../auth.js";
+import { dispatchController } from "../controllers/dispatch.controller.js";
+import { asyncHandler } from "../middleware/async-handler.js";
+import { validate } from "../middleware/validation.js";
+import { assignRecommendationSchema, dispatchHoldParamsSchema, dispatchRequestParamsSchema, dispatchRequestSchema, employeeLocationSchema, employeeRouteParamsSchema, employeeRouteStopParamsSchema, routeStopStatusSchema } from "../validators/dispatch.validators.js";
+const router = Router();
+router.post("/dispatch/estimate", authenticate, requirePermission("services.create"), validate(dispatchRequestSchema), asyncHandler(dispatchController.estimate));
+router.post("/dispatch/assignment-holds", authenticate, requirePermission("services.create"), validate(dispatchRequestSchema), asyncHandler(dispatchController.createHold));
+router.post("/dispatch/assignment-holds/:id/confirm", authenticate, requirePermission("services.create"), validate(dispatchHoldParamsSchema, "params"), asyncHandler(dispatchController.confirmHold));
+router.post("/dispatch/assignment-holds/:id/cancel", authenticate, requirePermission("services.create"), validate(dispatchHoldParamsSchema, "params"), asyncHandler(dispatchController.cancelHold));
+router.post("/dispatch/recalculate/:requestId", authenticate, requirePermission("services.assign"), validate(dispatchRequestParamsSchema, "params"), asyncHandler(dispatchController.recalculate));
+router.get("/dispatch/recommendations/:requestId", authenticate, requirePermission("services.assign"), validate(dispatchRequestParamsSchema, "params"), asyncHandler(dispatchController.recommendations));
+router.post("/dispatch/recommendations/:requestId/assign", authenticate, requirePermission("services.assign"), validate(dispatchRequestParamsSchema, "params"), validate(assignRecommendationSchema), asyncHandler(dispatchController.assignRecommendation));
+router.get("/employees/:id/route", authenticate, requireAnyPermission("services.read", "services.view_all"), validate(employeeRouteParamsSchema, "params"), asyncHandler(dispatchController.employeeRoute));
+router.post("/employees/:id/location", authenticate, requireAnyPermission("services.read", "services.view_all"), validate(employeeRouteParamsSchema, "params"), validate(employeeLocationSchema), asyncHandler(dispatchController.employeeLocation));
+router.patch("/employees/:id/route-stops/:stopId", authenticate, requireAnyPermission("services.update_status", "services.view_all"), validate(employeeRouteStopParamsSchema, "params"), validate(routeStopStatusSchema), asyncHandler(dispatchController.updateRouteStop));
+export default router;

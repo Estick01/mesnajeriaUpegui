@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Legal Trace Platform",
+    "slug": "legal-trace-platform",
+    "scheme": "legaltrace",
+    "web": {
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Soluciones Upegui usa tu ubicacion durante la operacion para optimizar recogidas y entregas."
+        }
+      ]
+    ]
+  }
+}

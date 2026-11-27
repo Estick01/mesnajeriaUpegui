@@ -1,0 +1,19 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "api",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "server:dev"],
+      "port": 5000,
+      "autoPort": false,
+      "env": { "CORS_ALLOWED_ORIGINS": "http://localhost:8081,http://localhost:8082,http://localhost:19006" }
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["expo", "start", "--web", "--localhost", "--port", "8081"],
+      "port": 8081
+    }
+  ]
+}

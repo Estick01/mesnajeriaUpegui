@@ -1,0 +1,146 @@
+{
+    "version":  "7",
+    "dialect":  "mysql",
+    "entries":  [
+                    {
+                        "idx":  0,
+                        "version":  "5",
+                        "when":  1776973661518,
+                        "tag":  "0000_futuristic_ender_wiggin",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  1,
+                        "version":  "5",
+                        "when":  1777067441748,
+                        "tag":  "0001_bent_black_crow",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  2,
+                        "version":  "5",
+                        "when":  1777069273596,
+                        "tag":  "0002_eager_phantom_reporter",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  3,
+                        "version":  "5",
+                        "when":  1777291200000,
+                        "tag":  "0003_normalized_people_documents",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  4,
+                        "version":  "5",
+                        "when":  1777294800000,
+                        "tag":  "0004_municipalities_cities",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  5,
+                        "version":  "5",
+                        "when":  1777298400000,
+                        "tag":  "0005_vehicle_administration",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  6,
+                        "version":  "5",
+                        "when":  1777302000000,
+                        "tag":  "0006_vehicle_assignment_history",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  7,
+                        "version":  "5",
+                        "when":  1777305600000,
+                        "tag":  "0007_service_tasks",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  8,
+                        "version":  "5",
+                        "when":  1777310000000,
+                        "tag":  "0008_service_vehicle_relation",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  9,
+                        "version":  "5",
+                        "when":  1777313600000,
+                        "tag":  "0009_service_tracking_details",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  10,
+                        "version":  "5",
+                        "when":  1777520000000,
+                        "tag":  "0010_service_type_pricing",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  11,
+                        "version":  "5",
+                        "when":  1777523600000,
+                        "tag":  "0011_pricing_settings",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  12,
+                        "version":  "5",
+                        "when":  1777527200000,
+                        "tag":  "0012_pricing_priority_extras",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  13,
+                        "version":  "5",
+                        "when":  1777530800000,
+                        "tag":  "0013_client_profile_preferences",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  14,
+                        "version":  "5",
+                        "when":  1782576000000,
+                        "tag":  "0014_intelligent_dispatch",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  15,
+                        "version":  "5",
+                        "when":  1795693979415,
+                        "tag":  "0015_package_intake",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  16,
+                        "version":  "5",
+                        "when":  1795697291838,
+                        "tag":  "0016_delivery_routes",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  17,
+                        "version":  "5",
+                        "when":  1795700548041,
+                        "tag":  "0017_manual_delivery_routes",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  18,
+                        "version":  "5",
+                        "when":  1795701865131,
+                        "tag":  "0018_neighborhoods",
+                        "breakpoints":  true
+                    },
+                    {
+                        "idx":  19,
+                        "version":  "5",
+                        "when":  1795728061146,
+                        "tag":  "0019_delivery_stop_evidences",
+                        "breakpoints":  true
+                    }
+                ]
+}
