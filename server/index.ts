@@ -52,7 +52,10 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         "default-src": ["'self'"],
-        "script-src": ["'self'"],
+        // Google Maps JS API loads its script and modules from these hosts and uses blob: workers.
+        "script-src": ["'self'", "https://*.googleapis.com", "https://*.gstatic.com", "https://*.google.com", "blob:"],
+        "worker-src": ["'self'", "blob:"],
+        "frame-src": ["https://*.google.com"],
         "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         "font-src": ["'self'", "data:", "https://fonts.gstatic.com"],
         // Evidence photos come from S3 presigned URLs; previews use blob:.
