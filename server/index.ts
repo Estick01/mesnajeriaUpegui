@@ -6,6 +6,7 @@ import { createServer } from "http";
 import { registerAppRoutes } from "./routes/index.js";
 import { canViewService } from "./services/services.service.js";
 import { setupOperationsWebSocketServer } from "./websocket/operations-ws.js";
+import { serveWebApp } from "./web-static.js";
 
 const app = express();
 
@@ -35,12 +36,31 @@ function setupCors() {
   });
 }
 
+const isProduction = process.env.NODE_ENV === "production";
+// Hostinger (and any VPS with Nginx) puts a reverse proxy in front: trust it for req.ip / req.secure.
+if (isProduction) {
+  app.set("trust proxy", 1);
+}
+
 app.use(cookieParser());
 app.use(
   helmet({
     frameguard: { action: "deny" },
     hidePoweredBy: true,
     noSniff: true,
+    contentSecurityPolicy: {
+      directives: {
+        "default-src": ["'self'"],
+        "script-src": ["'self'"],
+        "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+        "font-src": ["'self'", "data:", "https://fonts.gstatic.com"],
+        // Evidence photos come from S3 presigned URLs; previews use blob:.
+        "img-src": ["'self'", "data:", "blob:", "https:"],
+        "connect-src": ["'self'", "wss:", "https:"],
+        "frame-ancestors": ["'none'"],
+        "object-src": ["'none'"],
+      },
+    },
   }),
 );
 setupCors();
@@ -48,6 +68,10 @@ app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: false, limit: "1mb" }));
 
 registerAppRoutes(app);
+
+if (isProduction || process.env.SERVE_WEB === "true") {
+  serveWebApp(app);
+}
 
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   const error = err as { status?: number; statusCode?: number; message?: string; code?: string; details?: unknown };
