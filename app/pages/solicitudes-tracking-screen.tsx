@@ -6,6 +6,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { ServiceDetailContent } from "../components/tracking/solicitud-detail-content";
+import { ServiceCreateModal } from "../features/service-create";
+import type { CreatedService } from "../features/service-create/service-create-screen";
 import {
   filterTrackingSolicitudes,
   mapServicesToTrackingSolicitudes,
@@ -55,6 +57,16 @@ export function SolicitudesTrackingScreen({
   const [assignmentSolicitudId, setAssignmentSolicitudId] = useState<string | null>(null);
   const [assignmentEmployeeId, setAssignmentEmployeeId] = useState<string | null>(null);
   const [assignmentNotes, setAssignmentNotes] = useState("");
+  const [createModalOpen, setCreateModalOpen] = useState(false);
+  const canCreateServices = hasPermission("services.create");
+
+  async function handleServiceCreated(service: CreatedService) {
+    setCreateModalOpen(false);
+    await queryClient.invalidateQueries({ queryKey: ["tracking-solicitudes"] });
+    setQuery("");
+    setStatus("all");
+    setSelectedId(service.serviceNumber || service.id);
+  }
 
   const servicesQuery = useQuery({
     queryKey: ["tracking-solicitudes", mode],
@@ -178,19 +190,37 @@ export function SolicitudesTrackingScreen({
         ]}
       >
         <View style={[styles.listPane, desktop && styles.listPaneDesktop, !desktop && styles.listPaneStacked]}>
-          <Text
-            style={[
-              styles.pageTitle,
-              {
-                fontSize: sv(29, 23),
-                lineHeight: sv(36, 29),
-                marginBottom: sv(20, 14),
-              },
-              compact && styles.pageTitleCompact,
-            ]}
-          >
-            {section === "routes" ? "Rutas activas" : "Diligencias y mandados"}
-          </Text>
+          <View style={[styles.pageTitleRow, { marginBottom: sv(20, 14) }]}>
+            <Text
+              style={[
+                styles.pageTitle,
+                {
+                  fontSize: sv(29, 23),
+                  lineHeight: sv(36, 29),
+                  marginBottom: 0,
+                },
+                compact && styles.pageTitleCompact,
+                compact && { marginBottom: 0 },
+              ]}
+            >
+              {section === "routes" ? "Rutas activas" : "Diligencias y mandados"}
+            </Text>
+            {canCreateServices && section !== "routes" ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => setCreateModalOpen(true)}
+                style={({ pressed, hovered }: any) => [
+                  styles.createButton,
+                  { minHeight: sv(46, 40), paddingHorizontal: sv(18, 14), borderRadius: sv(12, 10) },
+                  hovered && styles.createButtonHover,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Ionicons name="add" size={sv(20, 18)} color="#ffffff" />
+                <Text style={[styles.createButtonText, { fontSize: sv(15, 14) }]}>Nueva solicitud</Text>
+              </Pressable>
+            ) : null}
+          </View>
 
           <View style={[styles.searchRow, { gap: sv(16, 10), marginBottom: sv(18, 14) }, compact && styles.searchRowCompact]}>
             <View
@@ -351,6 +381,9 @@ export function SolicitudesTrackingScreen({
         onClose={closeAssignmentModal}
         onSubmit={submitAssignment}
       />
+      {canCreateServices ? (
+        <ServiceCreateModal visible={createModalOpen} onClose={() => setCreateModalOpen(false)} onCreated={handleServiceCreated} />
+      ) : null}
     </View>
   );
 }

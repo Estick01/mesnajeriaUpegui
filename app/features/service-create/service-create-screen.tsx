@@ -172,7 +172,12 @@ function getServiceTypePriceValue(serviceType?: Partial<ServiceTypeRecord> | nul
   return Number.isFinite(value) ? value : 0;
 }
 
-export function ServiceCreateScreen() {
+export interface CreatedService {
+  id: string;
+  serviceNumber?: string | null;
+}
+
+export function ServiceCreateScreen({ onCreated }: { onCreated?: (service: CreatedService) => void } = {}) {
   const { hasPermission, user } = useAuth();
   const queryClient = useQueryClient();
   const roleFamily = getRoleFamily(user?.role?.code);
@@ -180,8 +185,9 @@ export function ServiceCreateScreen() {
   const isNaturalClient = isClientUser && user?.role?.code !== "cliente_empresa";
 
   const clientsQuery = useQuery({
-    queryKey: ["clients", "select"],
-    queryFn: () => apiClient.get<any[]>("/client-companies", { limit: 20, offset: 0 }),
+    queryKey: ["clients", "select", isClientUser ? "own" : "all"],
+    // Staff pick among every client company; client users only ever see their own.
+    queryFn: () => apiClient.get<any[]>("/client-companies", { limit: isClientUser ? 20 : 100, offset: 0 }),
   });
   const typesQuery = useQuery<ServiceTypeRecord[]>({
     queryKey: ["service-types", "select"],
@@ -454,6 +460,10 @@ export function ServiceCreateScreen() {
   async function handleCreatedService(service: any) {
     await queryClient.invalidateQueries({ queryKey: ["services"] });
     await queryClient.invalidateQueries({ queryKey: ["client", "shipments"] });
+    if (onCreated) {
+      onCreated(service as CreatedService);
+      return;
+    }
     router.replace(isClientUser ? `/(client)/shipment/${service.id}` as never : `/service/${service.id}` as never);
   }
 

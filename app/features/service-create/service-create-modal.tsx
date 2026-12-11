@@ -2,7 +2,16 @@ import { Modal, Pressable, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { ServiceCreateScreen } from "./service-create-screen";
 
-export function ServiceCreateModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+import type { CreatedService } from "./service-create-screen";
+
+interface ServiceCreateModalProps {
+  visible: boolean;
+  onClose: () => void;
+  /** When given, the modal hands the new service back instead of navigating to its detail page. */
+  onCreated?: (service: CreatedService) => void;
+}
+
+export function ServiceCreateModal({ visible, onClose, onCreated }: ServiceCreateModalProps) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>
@@ -15,7 +24,7 @@ export function ServiceCreateModal({ visible, onClose }: { visible: boolean; onC
           >
             <Ionicons name="close" size={20} color="#1d1d1f" />
           </Pressable>
-          <ServiceCreateScreen />
+          <ServiceCreateScreen onCreated={onCreated} />
         </View>
       </View>
     </Modal>

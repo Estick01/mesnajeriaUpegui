@@ -35,6 +35,26 @@ export const styles = StyleSheet.create({
   listPaneStacked: {
     width: "100%",
   },
+  pageTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: 12,
+  },
+  createButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "#0e7a3a",
+  },
+  createButtonHover: {
+    backgroundColor: "#0a5c2c",
+  },
+  createButtonText: {
+    color: "#ffffff",
+    fontWeight: "600",
+  },
   pageTitle: {
     color: "#1d1d1f",
     fontSize: 29,
