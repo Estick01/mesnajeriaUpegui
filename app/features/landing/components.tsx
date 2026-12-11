@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import { useId, type ComponentProps } from "react";
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
@@ -52,17 +52,20 @@ export function LandingButton({
 
 /** Scrim over the hero photo: solid deep green where the copy sits, fading out over the courier. */
 export function HeroScrim({ vertical }: { vertical: boolean }) {
+  // One gradient id per instance: with a shared id, a screen kept mounted behind (the landing under /login)
+  // owns the first match, so url(#id) resolves to its hidden gradient and the scrim paints nothing.
+  const gradientId = `heroScrim${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const end = vertical ? { x2: "0", y2: "1" } : { x2: "1", y2: "0" };
   return (
     <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none">
       <Defs>
-        <LinearGradient id="heroScrim" x1="0" y1="0" {...end}>
+        <LinearGradient id={gradientId} x1="0" y1="0" {...end}>
           <Stop offset="0" stopColor={palette.deepInk} stopOpacity={vertical ? 0.55 : 0.97} />
           <Stop offset={vertical ? "0.45" : "0.5"} stopColor={palette.deep} stopOpacity={vertical ? 0.82 : 0.86} />
           <Stop offset="1" stopColor={palette.deep} stopOpacity={vertical ? 0.97 : 0.18} />
         </LinearGradient>
       </Defs>
-      <Rect x="0" y="0" width="100%" height="100%" fill="url(#heroScrim)" />
+      <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${gradientId})`} />
     </Svg>
   );
 }
