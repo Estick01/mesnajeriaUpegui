@@ -17,7 +17,12 @@ describe("role routes", () => {
 
   it("en Android el conductor entra directo a Reparto", () => {
     expect(resolveHomeRoute("mensajero", "android")).toBe("/(operations-tabs)/my-delivery");
-    expect(resolveHomeRoute("coordinador_operativo", "android")).toBe("/(operations-tabs)/my-delivery");
+    expect(resolveHomeRoute("supervisor_documental", "android")).toBe("/(operations-tabs)/my-delivery");
+  });
+
+  it("en Android el coordinador operativo entra directo a Bodega, a recibir paquetes", () => {
+    expect(resolveHomeRoute("coordinador_operativo", "android")).toBe("/(operations-tabs)/warehouse");
+    expect(resolveHomeRoute("coordinador_operativo", "web")).toBe("/(operations-tabs)");
   });
 
   it("en Android el administrador y el cliente ven 'Usa el panel web'", () => {

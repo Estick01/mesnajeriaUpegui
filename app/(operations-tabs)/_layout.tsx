@@ -19,13 +19,18 @@ function tabIcon(name: IconName, activeName: IconName) {
 export default function OperationsTabsLayout() {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const { user, logout } = useAuth();
+  const { user, logout, hasPermission } = useAuth();
   const desktopWeb = Platform.OS === "web" && width >= breakpoints.desktop;
+  const nativeApp = Platform.OS !== "web";
+  // In the app, whoever loads packages gets the warehouse (read labels); a courier route only shows to couriers.
+  const showWarehouse = nativeApp && hasPermission("packages.import");
+  const showRoute = !nativeApp || hasPermission("delivery_routes.view_own") || !showWarehouse;
 
   const tabs = (
     <Tabs screenOptions={getTabBarOptions(desktopWeb, insets.bottom)}>
       <Tabs.Screen name="index" options={{ href: null }} />
-      <Tabs.Screen name="my-delivery" options={{ title: "Reparto", tabBarIcon: tabIcon("cube-outline", "cube") }} />
+      <Tabs.Screen name="warehouse" options={{ title: "Bodega", href: showWarehouse ? undefined : null, tabBarIcon: tabIcon("scan-outline", "scan") }} />
+      <Tabs.Screen name="my-delivery" options={{ title: "Reparto", href: showRoute ? undefined : null, tabBarIcon: tabIcon("cube-outline", "cube") }} />
       <Tabs.Screen name="available" options={{ title: "Disponibles", tabBarIcon: tabIcon("file-tray-outline", "file-tray") }} />
       <Tabs.Screen name="assigned" options={{ title: "Asignadas", tabBarIcon: tabIcon("briefcase-outline", "briefcase") }} />
       <Tabs.Screen name="active" options={{ title: "En curso", tabBarIcon: tabIcon("walk-outline", "walk") }} />
