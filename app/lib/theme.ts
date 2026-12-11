@@ -268,7 +268,12 @@ export function getResponsiveLayout(width: number) {
  * Shared bottom tab bar options so every role gets the same Apple-style tab bar on phones.
  * On desktop web the sidebar replaces the tab bar.
  */
-export function getTabBarOptions(hidden: boolean) {
+/**
+ * Bottom tab bar options. `bottomInset` is the safe-area inset of the system navigation
+ * (Android 3-button / gesture bar, iPhone home indicator); the bar grows by it so the
+ * tabs never sit under the system buttons on edge-to-edge Android.
+ */
+export function getTabBarOptions(hidden: boolean, bottomInset = 0) {
   return {
     headerShown: false,
     tabBarActiveTintColor: semantic.brandPrimary,
@@ -287,9 +292,9 @@ export function getTabBarOptions(hidden: boolean) {
           backgroundColor: Platform.OS === "web" ? "rgba(255,255,255,0.86)" : semantic.surface,
           borderTopColor: semantic.borderSubtle,
           borderTopWidth: 0.5,
-          height: 76,
+          height: 64 + Math.max(bottomInset, 12),
           paddingTop: 8,
-          paddingBottom: 12,
+          paddingBottom: Math.max(bottomInset, 12),
           ...(Platform.OS === "web" ? ({ backdropFilter: "saturate(180%) blur(20px)" } as object) : {}),
         },
     sceneStyle: { backgroundColor: semantic.canvas },

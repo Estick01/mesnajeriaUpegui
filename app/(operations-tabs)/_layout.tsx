@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Platform, useWindowDimensions } from "react-native";
 import { RoleDesktopShell } from "../components/web/client-desktop-shell";
 import { RequireRoleFamily } from "../features/role-guard";
@@ -17,11 +18,12 @@ function tabIcon(name: IconName, activeName: IconName) {
 
 export default function OperationsTabsLayout() {
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const { user, logout } = useAuth();
   const desktopWeb = Platform.OS === "web" && width >= breakpoints.desktop;
 
   const tabs = (
-    <Tabs screenOptions={getTabBarOptions(desktopWeb)}>
+    <Tabs screenOptions={getTabBarOptions(desktopWeb, insets.bottom)}>
       <Tabs.Screen name="index" options={{ href: null }} />
       <Tabs.Screen name="my-delivery" options={{ title: "Reparto", tabBarIcon: tabIcon("cube-outline", "cube") }} />
       <Tabs.Screen name="available" options={{ title: "Disponibles", tabBarIcon: tabIcon("file-tray-outline", "file-tray") }} />
