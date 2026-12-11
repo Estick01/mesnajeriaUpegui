@@ -12,3 +12,6 @@ coverage/
 # Android nativo: lo genera "expo prebuild" / EAS a partir de app.json
 /android
 /ios
+
+# Credenciales de produccion (Hostinger)
+.env.hostinger

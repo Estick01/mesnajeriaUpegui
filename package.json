@@ -6,7 +6,7 @@
   "scripts": {
     "expo:dev": "npx expo start --localhost",
     "server:dev": "cross-env NODE_ENV=development tsx watch server/index.ts",
-    "server:build": "esbuild ././server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=server_dist",
+    "server:build": "esbuild ././server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=server_dist --define:process.env.NODE_ENV=\\\"production\\\"",
     "server:prod": "cross-env NODE_ENV=production node server_dist/index.js",
     "build": "npm run web:build && npm run server:build",
     "web:build": "cross-env EXPO_PUBLIC_API_URL=/api expo export --platform web --output-dir dist",
@@ -25,6 +25,7 @@
     "ios": "expo run:ios"
   },
   "dependencies": {
+    "@babel/core": "^7.25.2",
     "@aws-sdk/client-s3": "^3.995.0",
     "@aws-sdk/s3-request-presigner": "^3.995.0",
     "@react-native-async-storage/async-storage": "^2.2.0",
@@ -35,6 +36,7 @@
     "dotenv": "^17.3.1",
     "drizzle-orm": "^0.39.3",
     "drizzle-zod": "^0.7.0",
+    "esbuild": "^0.28.0",
     "exceljs": "^4.4.0",
     "expo": "~54.0.27",
     "expo-camera": "~17.0.10",
@@ -63,7 +65,6 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
-    "@babel/core": "^7.25.2",
     "@types/bcryptjs": "^3.0.0",
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.0",
@@ -72,7 +73,6 @@
     "@types/react": "~19.1.10",
     "@types/ws": "^8.18.1",
     "drizzle-kit": "^0.31.9",
-    "esbuild": "^0.28.0",
     "eslint": "^9.31.0",
     "eslint-config-expo": "~10.0.0",
     "typescript": "~5.9.2",
