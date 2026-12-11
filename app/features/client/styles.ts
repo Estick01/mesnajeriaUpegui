@@ -84,6 +84,7 @@ export const clientStyles = StyleSheet.create({
   brandLogo: {
     width: 44,
     height: 44,
+    borderRadius: 11,
   },
   brandTitle: {
     color: clientColors.text,

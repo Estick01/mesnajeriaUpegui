@@ -160,6 +160,7 @@ export const styles = StyleSheet.create({
   brandLogo: {
     width: 54,
     height: 54,
+    borderRadius: 13,
   },
   brandCopy: {
     gap: 4,

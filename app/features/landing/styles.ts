@@ -25,6 +25,7 @@ export const styles = StyleSheet.create({
   brandLogo: {
     width: 50,
     height: 50,
+    borderRadius: 12,
     marginRight: 10,
   },
   pageBackdropGlowA: {

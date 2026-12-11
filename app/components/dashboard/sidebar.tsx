@@ -65,11 +65,11 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#1d1d1f",
+    overflow: "hidden",
   },
   logoImage: {
-    width: 30,
-    height: 30,
+    width: 44,
+    height: 44,
   },
   nav: {
     gap: 12,

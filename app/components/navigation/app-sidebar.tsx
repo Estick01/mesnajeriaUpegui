@@ -270,11 +270,11 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: s.brandPrimarySubtle,
+    overflow: "hidden",
   },
   logoImage: {
-    width: 28,
-    height: 28,
+    width: 38,
+    height: 38,
   },
   brandCopy: {
     flex: 1,

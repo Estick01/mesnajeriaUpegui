@@ -7,7 +7,8 @@
     "orientation": "portrait",
     "web": {
       "name": "Legal Trace Platform",
-      "bundler": "metro"
+      "bundler": "metro",
+      "favicon": "./public/favicon.png"
     },
     "android": {
       "package": "com.solucionesupegui.conductor",
@@ -26,7 +27,11 @@
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.RECORD_AUDIO"
-      ]
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./app/assets/brand/adaptive-foreground.png",
+        "backgroundColor": "#05342E"
+      }
     },
     "plugins": [
       "expo-router",
@@ -46,6 +51,7 @@
           "recordAudioAndroid": false
         }
       ]
-    ]
+    ],
+    "icon": "./app/assets/brand/icon.png"
   }
 }
