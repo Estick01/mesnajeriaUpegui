@@ -8,8 +8,8 @@ export const employeesController = {
     res.json(result);
   },
 
-  async listRoles(_req: Request, res: Response) {
-    const result = await employeesService.listRoles();
+  async listRoles(req: Request, res: Response) {
+    const result = await employeesService.listRoles(req.user?.roleCode);
     res.json(result);
   },
 
@@ -19,12 +19,12 @@ export const employeesController = {
   },
 
   async create(req: Request, res: Response) {
-    const result = await employeesService.create(req.body);
+    const result = await employeesService.create(req.user?.roleCode, req.body);
     res.status(201).json(result);
   },
 
   async update(req: Request, res: Response) {
-    const result = await employeesService.update(getRequiredParam(req.params.id), req.body);
+    const result = await employeesService.update(req.user?.roleCode, getRequiredParam(req.params.id), req.body);
     res.json(result);
   },
 

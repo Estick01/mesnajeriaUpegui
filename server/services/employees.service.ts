@@ -2,21 +2,25 @@ import { randomUUID } from "crypto";
 import { catalogStorage } from "../storage/catalog.storage.js";
 import { hashPassword } from "./auth.service.js";
 import { HttpError } from "../errors/http-error.js";
+import { assertCanAssignRole, assertCanManageEmployee, filterAssignableRoles } from "./role-assignment.policy.js";
+
+/** Role code of the signed-in user making the change. */
+type ActorRoleCode = string | null | undefined;
 
 export const employeesService = {
   listDocumentTypes() {
     return catalogStorage.listDocumentTypes();
   },
 
-  listRoles() {
-    return catalogStorage.listEmployeeRoles();
+  async listRoles(actorRoleCode: ActorRoleCode) {
+    return filterAssignableRoles(actorRoleCode, await catalogStorage.listEmployeeRoles());
   },
 
   list(input: { limit: number; offset: number; search?: string }) {
     return catalogStorage.listEmployees(input);
   },
 
-  async create(input: {
+  async create(actorRoleCode: ActorRoleCode, input: {
     email: string;
     password: string;
     name: string;
@@ -39,6 +43,7 @@ export const employeesService = {
     if (!role) {
       throw new HttpError(400, "Rol invalido");
     }
+    assertCanAssignRole(actorRoleCode, role.code);
 
     const documentType = await resolveDocumentType(input.documentTypeId, input.documentType);
 
@@ -72,6 +77,7 @@ export const employeesService = {
   },
 
   async update(
+    actorRoleCode: ActorRoleCode,
     employeeId: string,
     input: {
       name?: string;
@@ -92,10 +98,12 @@ export const employeesService = {
     if (!existing) {
       throw new HttpError(404, "Empleado no encontrado");
     }
+    assertCanManageEmployee(actorRoleCode, existing.user?.rol?.code);
 
     if (input.roleId) {
       const role = await catalogStorage.getRoleById(input.roleId);
       if (!role) throw new HttpError(400, "Rol invalido");
+      assertCanAssignRole(actorRoleCode, role.code);
     }
 
     const documentType = input.documentTypeId || input.documentType
