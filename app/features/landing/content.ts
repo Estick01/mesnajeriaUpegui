@@ -1,7 +1,7 @@
 export const services = [
   {
     icon: "truck-fast-outline",
-    title: "Mandados empresariales",
+    title: "Encomiendas empresariales",
     description:
       "Asigna una persona en campo para recoger, entregar, comprar insumos o resolver encargos operativos de tu empresa.",
     bullets: ["Encargos puntuales", "Compras e insumos", "Responsable visible"],
@@ -63,7 +63,7 @@ export const steps = [
   {
     number: "01",
     title: "Solicita la gestion",
-    text: "Registras el mandado o diligencia con prioridad, ubicacion, referencia e instrucciones de ejecucion.",
+    text: "Registras la encomienda o diligencia con prioridad, ubicacion, referencia e instrucciones de ejecucion.",
   },
   {
     number: "02",
@@ -116,6 +116,6 @@ export const heroSignals = [
 
 export const pageTitle = "Soluciones Upegui | Operacion corporativa en campo para empresas";
 export const pageDescription =
-  "Soluciones Upegui gestiona mandados empresariales, diligencias corporativas, soporte documental y servicios bajo demanda con trazabilidad, cumplimiento y capacidad de respuesta en Medellin y el Valle de Aburra.";
+  "Soluciones Upegui gestiona encomiendas empresariales, diligencias corporativas, soporte documental y servicios bajo demanda con trazabilidad, cumplimiento y capacidad de respuesta en Medellin y el Valle de Aburra.";
 export const pageKeywords =
-  "operacion corporativa medellin, mandados empresariales medellin, diligencias corporativas medellin, gestion documental medellin, servicios empresariales bajo demanda, soluciones upegui";
+  "operacion corporativa medellin, encomiendas empresariales medellin, diligencias corporativas medellin, gestion documental medellin, servicios empresariales bajo demanda, soluciones upegui";

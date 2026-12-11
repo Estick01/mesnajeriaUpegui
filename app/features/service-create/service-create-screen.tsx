@@ -467,13 +467,13 @@ export function ServiceCreateScreen({ onCreated }: { onCreated?: (service: Creat
     router.replace(isClientUser ? `/(client)/shipment/${service.id}` as never : `/service/${service.id}` as never);
   }
 
-  const screenTitle = isNaturalClient ? "Nuevo mandado" : "Nueva solicitud empresarial";
+  const screenTitle = isNaturalClient ? "Nueva encomienda" : "Nueva solicitud empresarial";
   const titleLabel = isNaturalClient ? "Que necesitas que hagamos" : "Resultado esperado";
   const titlePlaceholder = isNaturalClient ? "Ej. Hacer una fila y reclamar un documento" : serviceExperience.titlePlaceholder;
   const descriptionPlaceholder = isNaturalClient
     ? "Incluye instrucciones, horarios, contacto y cualquier condicion importante."
     : "Instrucciones operativas, contactos, documentos, condiciones de entrega o resultado esperado.";
-  const submitLabel = isNaturalClient ? "Solicitar mandado" : "Crear solicitud";
+  const submitLabel = isNaturalClient ? "Solicitar encomienda" : "Crear solicitud";
   const wizardSteps = [
     ["1", "Base de la solicitud", "Que necesitas?"],
     ["2", "Ubicacion y contacto", "Donde y como?"],
@@ -639,7 +639,7 @@ export function ServiceCreateScreen({ onCreated }: { onCreated?: (service: Creat
             </View>
           </View>
           <View style={serviceCreateStyles.mockRailHero}>
-            <Text style={serviceCreateStyles.mockEyebrow}>{isNaturalClient ? "Mandado bajo demanda" : "Nueva solicitud empresarial"}</Text>
+            <Text style={serviceCreateStyles.mockEyebrow}>{isNaturalClient ? "Encomienda bajo demanda" : "Nueva solicitud empresarial"}</Text>
             <Text style={serviceCreateStyles.mockRailTitle}>
               Pide el resultado, nosotros coordinamos <Text style={serviceCreateStyles.mockRailTitleAccent}>la operacion</Text>
             </Text>
@@ -699,7 +699,7 @@ export function ServiceCreateScreen({ onCreated }: { onCreated?: (service: Creat
           <View style={serviceCreateStyles.wizardContent}>
             {activeStep === 0 ? (
             <View style={serviceCreateStyles.wizardPanel}>
-              <MockPanelHeader index={1} title={isNaturalClient ? "Mandado" : "Base de la solicitud"} copy="Define el tipo de operacion y el resultado esperado." tone="green" />
+              <MockPanelHeader index={1} title={isNaturalClient ? "Encomienda" : "Base de la solicitud"} copy="Define el tipo de operacion y el resultado esperado." tone="green" />
             {shouldShowClientSelector ? (
               <IconSelect
                 label="Empresa solicitante"
@@ -716,7 +716,7 @@ export function ServiceCreateScreen({ onCreated }: { onCreated?: (service: Creat
               </View>
             ) : null}
             <IconSelect
-              label={isNaturalClient ? "Tipo de mandado" : "Tipo de solicitud"}
+              label={isNaturalClient ? "Tipo de encomienda" : "Tipo de solicitud"}
               value={serviceTypeId}
               options={serviceTypeOptions.map((serviceType) => ({
                 label: serviceType.name,

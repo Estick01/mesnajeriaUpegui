@@ -17,7 +17,7 @@ export const CORE_ROLE_SEEDS = [
   {
     code: "mensajero",
     nombre: "Operador de Campo",
-    descripcion: "Ejecuta solicitudes, mandados y diligencias empresariales con trazabilidad operativa en campo.",
+    descripcion: "Ejecuta solicitudes, encomiendas y diligencias empresariales con trazabilidad operativa en campo.",
   },
   {
     code: "supervisor_documental",
@@ -100,7 +100,7 @@ export const DEFAULT_SERVICE_STATUS_SEEDS = [
 export const DEFAULT_SERVICE_TYPE_SEEDS = [
   {
     code: "transporte_corporativo",
-    name: "Mandados empresariales",
+    name: "Encomiendas empresariales",
     description: "Persona en campo para recoger, entregar, comprar insumos o resolver encargos operativos con trazabilidad.",
     requiresEvidence: true,
     requiresSignature: true,

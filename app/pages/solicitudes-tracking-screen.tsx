@@ -203,7 +203,7 @@ export function SolicitudesTrackingScreen({
                 compact && { marginBottom: 0 },
               ]}
             >
-              {section === "routes" ? "Rutas activas" : "Diligencias y mandados"}
+              {section === "routes" ? "Rutas activas" : "Diligencias y encomiendas"}
             </Text>
             {canCreateServices && section !== "routes" ? (
               <Pressable
@@ -305,7 +305,7 @@ export function SolicitudesTrackingScreen({
                 title="Sin solicitudes visibles"
                 copy={
                   section === "diligencias"
-                    ? "Cuando existan mandados o diligencias empresariales apareceran aqui."
+                    ? "Cuando existan encomiendas o diligencias empresariales apareceran aqui."
                     : "Cuando existan registros en la base de datos apareceran aqui."
                 }
               />

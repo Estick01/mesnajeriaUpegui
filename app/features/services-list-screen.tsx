@@ -136,7 +136,7 @@ export function ServicesIndexScreen() {
   if (section === "diligencias") {
     return (
       <ServiceList
-        title="Diligencias y mandados"
+        title="Diligencias y encomiendas"
         subtitle="Solicitudes empresariales, tramites, recogidas y servicios en campo con seguimiento operativo."
         sectionFilter="diligencias"
       />
@@ -155,8 +155,8 @@ export function ServicesIndexScreen() {
 
   return (
     <ServiceList
-      title="Diligencias y mandados"
-      subtitle="Vista unificada de solicitudes empresariales, mandados, tramites y servicios en campo con trazabilidad operativa."
+      title="Diligencias y encomiendas"
+      subtitle="Vista unificada de solicitudes empresariales, encomiendas, tramites y servicios en campo con trazabilidad operativa."
     />
   );
 }

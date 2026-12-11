@@ -44,7 +44,7 @@ function LandingHead({ canonicalUrl }: { canonicalUrl?: string }) {
       telephone: "+57 3167091800",
       email: "solucionesupegui@gmail.com",
       areaServed: zones,
-      serviceType: ["Mandados empresariales", "Tramites y radicaciones", "Gestion documental", "Apoyo operativo bajo demanda"],
+      serviceType: ["Encomiendas empresariales", "Tramites y radicaciones", "Gestion documental", "Apoyo operativo bajo demanda"],
       ...(canonicalUrl ? { url: canonicalUrl } : {}),
     }),
     [canonicalUrl],

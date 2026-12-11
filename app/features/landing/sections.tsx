@@ -40,7 +40,7 @@ export function TopBar({
         <Image source={brandLogo} style={styles.brandLogo} resizeMode="contain" accessibilityIgnoresInvertColors />
         <View>
           <Text style={styles.brandName}>Soluciones Upegui</Text>
-          {!layout.isPhone ? <Text style={styles.brandTag}>Mandados empresariales y operación en campo</Text> : null}
+          {!layout.isPhone ? <Text style={styles.brandTag}>Encomiendas empresariales y operación en campo</Text> : null}
         </View>
       </View>
       <View style={styles.topActions}>
@@ -91,7 +91,7 @@ export function Hero({
               Operacion corporativa en campo, sin friccion.
             </Text>
             <Text style={styles.heroLead}>
-              Gestiona mandados, diligencias, tramites y documentacion empresarial desde un solo lugar, con trazabilidad,
+              Gestiona encomiendas, diligencias, tramites y documentacion empresarial desde un solo lugar, con trazabilidad,
               evidencia y control en cada gestion.
             </Text>
             <View style={[styles.buttonRow, layout.isPhone && styles.buttonColumn]}>
@@ -152,7 +152,7 @@ export function ServicesSection({ layout, onLayoutY }: { layout: LandingLayout; 
       <Container pad={layout.pad} style={[layout.isDesktop && styles.split]}>
         <View style={[layout.isDesktop && styles.splitLead]}>
           <SectionHeading
-            title="Una sola operacion para pedir, ejecutar y cerrar mandados empresariales."
+            title="Una sola operacion para pedir, ejecutar y cerrar encomiendas empresariales."
             copy="La plataforma conecta empresas con una persona en campo para resolver encargos, tramites, recogidas y soportes con control visible."
           />
         </View>
@@ -245,7 +245,7 @@ export function UseCasesSection({ layout }: { layout: LandingLayout }) {
         <SectionHeading
           inverse
           title="Un mismo aliado para distintas necesidades empresariales."
-          copy="Desde tramites ante entidades hasta mandados urgentes y gestion documental, la operacion responde con el mismo nivel de control."
+          copy="Desde tramites ante entidades hasta encomiendas urgentes y gestion documental, la operacion responde con el mismo nivel de control."
         />
         <View style={[styles.useCases, layout.isDesktop && styles.useCasesRow]}>
           {useCases.map((item, index) => (
@@ -302,7 +302,7 @@ export function CtaSection({ layout, panelHref, onAccount }: { layout: LandingLa
               Activa una operacion corporativa mas simple, visible y confiable.
             </Text>
             <Text style={styles.ctaText}>
-              Solicita mandados, diligencias, tramites y soporte documental desde un solo frente operativo. Nosotros
+              Solicita encomiendas, diligencias, tramites y soporte documental desde un solo frente operativo. Nosotros
               ejecutamos en campo y tu empresa mantiene control del avance.
             </Text>
             <View style={[styles.contacts, layout.isPhone && styles.buttonColumn]}>
