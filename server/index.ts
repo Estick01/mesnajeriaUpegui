@@ -7,6 +7,7 @@ import { registerAppRoutes } from "./routes/index.js";
 import { canViewService } from "./services/services.service.js";
 import { setupOperationsWebSocketServer } from "./websocket/operations-ws.js";
 import { serveWebApp } from "./web-static.js";
+import { bootstrapDatabase } from "./db/bootstrap.js";
 
 const app = express();
 
@@ -87,7 +88,17 @@ const server = createServer(app);
 setupOperationsWebSocketServer(server, { canAccessService: canViewService });
 const port = Number(process.env.PORT ?? 5000);
 
-server.listen(port, "0.0.0.0", () => {
-  console.log(`legal-trace server listening on ${port}`);
-});
+// Production hosts without a shell step (Hostinger) migrate on start; set DB_MIGRATE_ON_START=false to opt out.
+const migrateOnStart = (process.env.DB_MIGRATE_ON_START ?? (isProduction ? "true" : "false")) === "true";
+
+bootstrapDatabase({ migrate: migrateOnStart, seedIfEmpty: migrateOnStart })
+  .then(() => {
+    server.listen(port, "0.0.0.0", () => {
+      console.log(`legal-trace server listening on ${port}`);
+    });
+  })
+  .catch((error: unknown) => {
+    console.error("[db] No se pudo preparar la base de datos", error);
+    process.exit(1);
+  });
 

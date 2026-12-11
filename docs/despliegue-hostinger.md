@@ -25,6 +25,8 @@ Node **20 o superior** (probado con 24).
 
 ## 2. Base de datos MySQL
 
+> **Automático en producción:** al arrancar, el servidor aplica las migraciones pendientes (`server/db/bootstrap.ts`). Si la tabla `users` está vacía y existen `SEED_ADMIN_EMAIL` y `SEED_ADMIN_PASSWORD`, carga roles, permisos y el administrador. Después borra `SEED_ADMIN_PASSWORD`. Para desactivarlo, usa `DB_MIGRATE_ON_START=false`. Los pasos manuales de abajo solo hacen falta en un VPS donde prefieras migrar a mano.
+
 1. Crea la base y un usuario en hPanel → Bases de datos (o en el VPS con `mysql`).
 2. Arma la URL: `mysql://USUARIO:CLAVE@HOST:3306/NOMBRE_BD`.
 3. Aplica las migraciones una vez, y después de cada despliegue que traiga migraciones nuevas:

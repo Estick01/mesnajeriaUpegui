@@ -1,4 +1,20 @@
-CREATE TABLE `employee_locations` (
+-- Repair: this table was created with drizzle-kit push in development and no earlier migration creates it.
+-- IF NOT EXISTS keeps databases that already have it untouched.
+CREATE TABLE IF NOT EXISTS `employee_dispatch_availability` (
+	`id` varchar(36) NOT NULL,
+	`employee_id` varchar(36) NOT NULL,
+	`availability_status` enum('available','paused','offline') NOT NULL DEFAULT 'available',
+	`accepting_auto_assignments` boolean NOT NULL DEFAULT true,
+	`max_concurrent_services` int,
+	`current_city_code` varchar(20),
+	`notes` text,
+	`created_at` timestamp NOT NULL DEFAULT (now()),
+	`updated_at` timestamp NOT NULL DEFAULT (now()) ON UPDATE CURRENT_TIMESTAMP,
+	CONSTRAINT `employee_dispatch_availability_id` PRIMARY KEY(`id`),
+	CONSTRAINT `employee_dispatch_availability_employee_unique_idx` UNIQUE(`employee_id`),
+	CONSTRAINT `emp_dispatch_emp_fk` FOREIGN KEY (`employee_id`) REFERENCES `employee_profiles`(`id`)
+);
+--> statement-breakpointCREATE TABLE `employee_locations` (
   `id` varchar(36) NOT NULL,
   `employee_id` varchar(36) NOT NULL,
   `latitude` decimal(10,7) NOT NULL,
