@@ -74,9 +74,20 @@ if (isProduction || process.env.SERVE_WEB === "true") {
   serveWebApp(app);
 }
 
-app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-  const error = err as { status?: number; statusCode?: number; message?: string; code?: string; details?: unknown };
+app.use((err: unknown, req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  const error = err as {
+    status?: number;
+    statusCode?: number;
+    message?: string;
+    code?: string;
+    details?: unknown;
+    sqlMessage?: string;
+  };
   const status = error.status ?? error.statusCode ?? 500;
+  if (status >= 500) {
+    // Server-side only: no request body or SQL parameters, which can hold credentials.
+    console.error(`[http] ${req.method} ${req.path} -> ${status} ${error.code ?? ""} ${error.sqlMessage ?? error.message ?? ""}`);
+  }
   res.status(status).json({
     message: status >= 500 ? "Error interno del servidor" : error.message ?? "Error",
     ...(error.code ? { code: error.code } : {}),
