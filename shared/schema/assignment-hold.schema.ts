@@ -1,5 +1,6 @@
 import { relations } from "drizzle-orm";
-import { decimal, index, int, json, mysqlEnum, mysqlTable, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { decimal, index, int, mysqlEnum, mysqlTable, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { json } from "./json-column";
 import { ASSIGNMENT_HOLD_STATUS_VALUES, UUID_LENGTH, lifecycleDates } from "./common";
 import { employeeProfiles } from "./employee-profile.schema";
 import { services } from "./service.schema";

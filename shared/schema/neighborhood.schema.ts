@@ -1,5 +1,6 @@
 import { relations } from "drizzle-orm";
-import { boolean, decimal, index, int, json, mysqlEnum, mysqlTable, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
+import { boolean, decimal, index, int, mysqlEnum, mysqlTable, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
+import { json } from "./json-column";
 import { lifecycleDates } from "./common";
 import { municipalities } from "./municipality.schema";
 

@@ -1,4 +1,5 @@
-import { json, mysqlTable, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
+import { mysqlTable, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
+import { json } from "./json-column";
 import { UUID_LENGTH, lifecycleDates } from "./common";
 
 export const packageImportProfiles = mysqlTable(

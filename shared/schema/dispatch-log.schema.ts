@@ -1,4 +1,5 @@
-import { decimal, index, json, mysqlEnum, mysqlTable, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { decimal, index, mysqlEnum, mysqlTable, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { json } from "./json-column";
 import { DISPATCH_LOG_OUTCOME_VALUES, UUID_LENGTH } from "./common";
 import { employeeProfiles } from "./employee-profile.schema";
 import { services } from "./service.schema";

@@ -12,9 +12,11 @@ const pool = mysql.createPool({
   connectionLimit: 10,
 });
 
+// "planetscale" builds relational queries (`with: {...}`) with correlated subqueries instead of
+// LATERAL joins. MariaDB (Hostinger web/cloud hosting) has no LATERAL; MySQL 8 runs both forms.
 export const db = drizzle(pool, {
   schema,
-  mode: "default",
+  mode: "planetscale",
 });
 
 export type Database = typeof db;

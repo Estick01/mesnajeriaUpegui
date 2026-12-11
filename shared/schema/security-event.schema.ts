@@ -1,5 +1,6 @@
 import { relations } from "drizzle-orm";
-import { boolean, index, json, mysqlTable, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { boolean, index, mysqlTable, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { json } from "./json-column";
 import { UUID_LENGTH } from "./common";
 import { users } from "./user.schema";
 

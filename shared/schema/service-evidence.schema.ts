@@ -3,13 +3,13 @@ import {
   decimal,
   index,
   int,
-  json,
   mysqlEnum,
   mysqlTable,
   text,
   timestamp,
   varchar,
 } from "drizzle-orm/mysql-core";
+import { json } from "./json-column";
 import { EVIDENCE_TYPE_VALUES, UUID_LENGTH, lifecycleDates } from "./common";
 import { serviceAssignments } from "./service-assignment.schema";
 import { services } from "./service.schema";
